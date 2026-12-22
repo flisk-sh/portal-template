@@ -14,7 +14,7 @@ const STAMP = 'KIT';
 /** One fingerprint for the names and contents of every file in a kit folder. */
 export function fingerprint(dir: string): string {
   const hash = createHash('sha256');
-  const files = readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile() && f.name !== STAMP).map((f) => join(f.parentPath, f.name).slice(dir.length).replaceAll('\\', '/')).sort();
+  const files = readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile() && f.name !== STAMP).map((f) => join(f.parentPath, f.name).slice(dir.length).replaceAll('\\', '/')).sort((a, b) => (a < b ? -1 : 1));
   for (const f of files) hash.update(`${f}\0`).update(readFileSync(join(dir, f))).update('\0');
   return hash.digest('hex').slice(0, 16);
 }

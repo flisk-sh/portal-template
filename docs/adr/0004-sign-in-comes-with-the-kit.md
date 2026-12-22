@@ -8,8 +8,8 @@ A portal signs people in at login.flisk.si, as decided in [flisk-sh/connectors](
 
 ## Decision
 
-1. `createWorker({ slug, api })` answers `/auth/start`, `/auth/done`, `/auth/logout`, `/api/me` and `/healthz`. A portal gives it one function for its own API.
-2. That function runs only for a signed-in person, and for a change only when the request comes from the portal's own page and names the account the page was opened with.
+1. `createWorker({ slug, api, open })` answers `/auth/start`, `/auth/done`, `/auth/logout`, `/api/me` and `/healthz`. A portal gives it `api` for its own API, and `open` for the few paths that everyone may use, such as a free check.
+2. `api` runs only for a signed-in person, and for a change only when the request comes from the portal's own page and names the account the page was opened with.
 3. Each portal has its own cookie, `__Host-flisk_<slug>`. Being signed in to one portal does not sign you in to another.
 4. `SESSION_SECRET` is made by the deploy when it is missing. No person handles it.
 5. `bun run dev` signs you in as "dev" with a key made for that run. That code is in the Vite setup and is never part of the Worker.

@@ -2,7 +2,7 @@
 //   wide (over 1024)   content | panel
 //   narrow             the panel opens as a sheet from the bottom
 //   phone (under 768)  the menu is a drawer (AppShell does that)
-import type { ReactNode } from 'react';
+import { createContext, useContext, useEffect, type ReactNode } from 'react';
 import { BottomSheet } from '@astryxdesign/core/BottomSheet';
 import { BreadcrumbItem, Breadcrumbs } from '@astryxdesign/core/Breadcrumbs';
 import { IconButton } from '@astryxdesign/core/IconButton';
@@ -15,6 +15,10 @@ import { useMediaQuery } from '@astryxdesign/core/hooks';
 
 /** Tables and charts take the room there is; text, forms and settings are easier to read when they are narrow. */
 const WIDTH = { full: undefined, mixed: 960, text: 640 } as const;
+
+export const PortalName = createContext('');
+// The title in index.html says what the portal is, so the first page keeps it.
+const homeTitle = typeof document === 'undefined' ? '' : document.title;
 
 export interface PagePanel { title: string; isOpen: boolean; onClose: () => void; children: ReactNode }
 
@@ -47,6 +51,8 @@ function Panel({ title, onClose, children }: Omit<PagePanel, 'isOpen'>) {
 }
 
 export function Page({ title, about, trail, mark, actions, bar, width = 'full', panel, children }: PageProps) {
+  const portal = useContext(PortalName);
+  useEffect(() => { document.title = location.pathname === '/' ? homeTitle : `${title} · ${portal}`; }, [title, portal]);
   const isNarrow = useMediaQuery('(max-width: 1024px)');
   const isPhone = useMediaQuery('(max-width: 767px)');
   const side = useResizable({ defaultSize: 380, minSize: 320, maxSize: 520 });

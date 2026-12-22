@@ -1,14 +1,16 @@
 // The whole portal around the screens. src/main.tsx gives it portal.config.tsx and nothing else.
-import { StrictMode, Suspense, useEffect, useState } from 'react';
+import { Fragment, StrictMode, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AppShell } from '@astryxdesign/core/AppShell';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
 import { LayerProvider } from '@astryxdesign/core/Layer';
 import { useHotkeys } from '@astryxdesign/core/hooks';
-import { findScreen, type PortalConfig } from './config.ts';
+import { findScreen, type Live, type PortalConfig } from './config.ts';
 import { Finder } from './Finder.tsx';
 import { LookProvider, useLook } from './look.tsx';
 import { Sidebar, TopBar } from './Menu.tsx';
-import { Page } from './Page.tsx';
+import { Page, PortalName } from './Page.tsx';
 import { listenToLinks, useRoute } from './router.ts';
 import { SessionProvider, useSession } from './session.tsx';
 import { LoadingRows, Missing, SignIn } from './states.tsx';
@@ -16,8 +18,10 @@ import { LoadingRows, Missing, SignIn } from './states.tsx';
 const Waiting = ({ title }: { title: string }) => <Page title={title}><LoadingRows label={`Loading ${title}`} /></Page>;
 
 function Screens({ config, path }: { config: PortalConfig; path: string }) {
-  const { who } = useSession();
+  const { who, switched } = useSession();
   const found = findScreen(config.screens, path);
+  // The rest belongs to the account this tab was opened with, so it goes away.
+  if (switched) return <Page title={config.name} width="text"><Banner status="warning" title={switched} endContent={<Button size="sm" label="Reload" onClick={() => location.assign('/')} />} /></Page>;
   if (!found) return <Missing />;
   const { screen, params } = found;
   if (screen.needsSignIn && who === undefined) return <Waiting title={screen.title} />;
@@ -26,23 +30,26 @@ function Screens({ config, path }: { config: PortalConfig; path: string }) {
   return <Suspense fallback={<Waiting title={screen.title} />}><Screen key={path} params={params} /></Suspense>;
 }
 
+const nothing: Live = {};
+const useNothing = () => nothing;
+
 function Shell({ config }: { config: PortalConfig }) {
+  const { useLive = useNothing } = config;
+  const live = useLive();
   const { path } = useRoute();
   const { frame } = useLook();
   const [isFinding, setIsFinding] = useState(false);
   const search = () => setIsFinding(true);
   useHotkeys([{ keys: 'mod+k', onPress: () => setIsFinding((o) => !o), allowInInputs: true }]);
   useEffect(() => listenToLinks((to) => Boolean(findScreen(config.screens, to))), [config]);
-  const title = findScreen(config.screens, path)?.screen.title;
-  useEffect(() => { document.title = title && path !== '/' ? `${title} · ${config.name}` : config.name; }, [title, path, config.name]);
   return (
     <>
       <AppShell variant={frame.background} contentPadding={0}
-        topNav={frame.menu === 'side' ? undefined : <TopBar config={config} path={path} onSearch={search} hasMenu={frame.menu === 'top'} />}
-        sideNav={frame.menu === 'top' ? undefined : <Sidebar config={config} path={path} onSearch={search} hasHeading={frame.menu === 'side'} />}>
+        topNav={frame.menu === 'side' ? undefined : <TopBar config={config} live={live} path={path} onSearch={search} hasMenu={frame.menu === 'top'} />}
+        sideNav={frame.menu === 'top' ? undefined : <Sidebar config={config} live={live} path={path} onSearch={search} hasHeading={frame.menu === 'side'} />}>
         <Screens config={config} path={path} />
       </AppShell>
-      <Finder config={config} isOpen={isFinding} setIsOpen={setIsFinding} />
+      <Finder config={config} live={live} isOpen={isFinding} setIsOpen={setIsFinding} />
     </>
   );
 }
@@ -50,9 +57,10 @@ function Shell({ config }: { config: PortalConfig }) {
 export function openPortal(config: PortalConfig) {
   const root = document.getElementById('root');
   if (!root) throw new Error('index.html has no #root.');
+  const Around = config.around ?? Fragment;
   createRoot(root).render(
     <StrictMode>
-      <LookProvider slug={config.slug}><LayerProvider><SessionProvider><Shell config={config} /></SessionProvider></LayerProvider></LookProvider>
+      <LookProvider slug={config.slug}><LayerProvider><SessionProvider><PortalName value={config.name}><Around><Shell config={config} /></Around></PortalName></SessionProvider></LayerProvider></LookProvider>
     </StrictMode>,
   );
 }

@@ -14,7 +14,7 @@ import { StatusDot } from '@astryxdesign/core/StatusDot';
 import { VStack } from '@astryxdesign/core/Stack';
 import { TopNav, TopNavHeading, TopNavItem, TopNavMenu } from '@astryxdesign/core/TopNav';
 import { ArrowRightStartOnRectangleIcon, ArrowsRightLeftIcon, ComputerDesktopIcon, MagnifyingGlassIcon, MoonIcon, PlusIcon, SunIcon, UserCircleIcon } from '@heroicons/react/24/outline';
-import type { MenuItem, PortalConfig } from './config.ts';
+import type { Live, MenuItem, PortalConfig } from './config.ts';
 import { family } from './family.ts';
 import { useLook, type Mode } from './look.tsx';
 import { signInUrl, switchUrl, useSession } from './session.tsx';
@@ -28,7 +28,7 @@ const mark = ({ count, status }: MenuItem) => (count ? <Badge label={count} /> :
 
 export function MenuItems({ items, path }: { items: MenuItem[]; path: string }) {
   return items.map((item) => (
-    <SideNavItem key={item.label} label={item.label} href={item.to} icon={item.icon} selectedIcon={item.selectedIcon}
+    <SideNavItem key={item.to ?? item.label} label={item.label} href={item.to} icon={item.icon} selectedIcon={item.selectedIcon}
       isSelected={isOpen(item.to, path) && !item.items?.some((i) => holds(i, path))} endContent={mark(item)}
       collapsible={item.items ? { defaultIsCollapsed: !holds(item, path) } : undefined}>
       {item.items && <MenuItems items={item.items} path={path} />}
@@ -39,7 +39,7 @@ export function MenuItems({ items, path }: { items: MenuItem[]; path: string }) 
 const MODES: [Mode, string, typeof SunIcon][] = [['system', 'Same as my computer', ComputerDesktopIcon], ['light', 'Light', SunIcon], ['dark', 'Dark', MoonIcon]];
 
 /** Appearance and the account, in one menu at the foot of the sidebar. */
-export function Account({ isInBar = false }: { isInBar?: boolean }) {
+export function Account({ live, isInBar = false }: { live: Live; isInBar?: boolean }) {
   const { mode, setMode } = useLook();
   const { who, signOut } = useSession();
   if (who === undefined) return null;
@@ -56,6 +56,7 @@ export function Account({ isInBar = false }: { isInBar?: boolean }) {
             { label: 'Flisk Account', icon: UserCircleIcon, onClick: () => { window.open('https://account.flisk.si/', '_blank', 'noopener'); } },
             { label: 'Switch account', icon: ArrowsRightLeftIcon, onClick: () => location.assign(switchUrl) },
             { label: 'Sign out', icon: ArrowRightStartOnRectangleIcon, onClick: () => { void signOut(); } },
+            ...(live.account ?? []),
           ]
           : [{ label: 'Sign in with GitHub', icon: UserCircleIcon, onClick: () => location.assign(signInUrl()) }] },
       ]} />
@@ -73,7 +74,8 @@ const Mark = ({ config }: { config: PortalConfig }) => <NavIcon icon={<Icon icon
 /** The button and the search on top. A closed sidebar has room for their icons only. */
 function Top({ config, onSearch }: { config: PortalConfig; onSearch: () => void }) {
   const { isCollapsed } = useSideNavCollapse();
-  const { create } = config;
+  const { who } = useSession();
+  const create = config.create?.needsSignIn && !who ? undefined : config.create;
   const search = <Icon icon={MagnifyingGlassIcon} size="sm" />;
   const plus = <Icon icon={PlusIcon} size="sm" />;
   if (isCollapsed) {
@@ -98,7 +100,7 @@ function BarSearch({ onSearch }: { onSearch: () => void }) {
   return <IconButton label="Search" tooltip="Search" variant="ghost" icon={<Icon icon={MagnifyingGlassIcon} size="sm" />} onClick={onSearch} />;
 }
 
-export function Sidebar({ config, path, onSearch, hasHeading = true }: { config: PortalConfig; path: string; onSearch: () => void; hasHeading?: boolean }) {
+export function Sidebar({ config, live, path, onSearch, hasHeading = true }: { config: PortalConfig; live: Live; path: string; onSearch: () => void; hasHeading?: boolean }) {
   // On a phone Astryx puts footerIcons in the bar on top, where search is worth more than links. The links move into the menu.
   const { isMobile, closeMobileNav } = useAppShellMobile();
   const search = () => { closeMobileNav(); onSearch(); };
@@ -106,11 +108,11 @@ export function Sidebar({ config, path, onSearch, hasHeading = true }: { config:
     <SideNav collapsible resizable={{ defaultWidth: 264, minWidth: 220, maxWidth: 400, autoSaveId: `${config.slug}_sidebar` }}
       header={hasHeading ? <SideNavHeading heading={config.name} headingHref="/" icon={<Mark config={config} />} menu={<Switcher name={config.name} />} /> : undefined}
       topContent={<Top config={config} onSearch={search} />}
-      footer={<Account />}
+      footer={<Account live={live} />}
       footerIcons={isMobile
         ? <BarSearch onSearch={onSearch} />
         : config.links.map((l) => <IconButton key={l.label} label={l.label} tooltip={l.label} variant="ghost" size="sm" href={l.href} target="_blank" rel="noopener" icon={<Icon icon={l.icon} size="sm" />} />)}>
-      {config.menu.map((section, i) => [
+      {[...config.menu, ...(live.menu ?? [])].map((section, i) => [
         i > 0 && section.isTitleHidden && <Divider key={`${section.title}-line`} />,
         <SideNavSection key={section.title} title={section.title} isHeaderHidden={section.isTitleHidden}><MenuItems items={section.items} path={path} /></SideNavSection>,
       ])}
@@ -119,7 +121,7 @@ export function Sidebar({ config, path, onSearch, hasHeading = true }: { config:
   );
 }
 
-export function TopBar({ config, path, onSearch, hasMenu = true }: { config: PortalConfig; path: string; onSearch: () => void; hasMenu?: boolean }) {
+export function TopBar({ config, live, path, onSearch, hasMenu = true }: { config: PortalConfig; live: Live; path: string; onSearch: () => void; hasMenu?: boolean }) {
   const items = config.menu.flatMap((s) => s.items);
   return (
     <TopNav label={`${config.name} menu`}
@@ -127,6 +129,6 @@ export function TopBar({ config, path, onSearch, hasMenu = true }: { config: Por
       startContent={hasMenu ? items.map((i) => (i.items
         ? <TopNavMenu key={i.label} label={i.label} items={i.items.map((c) => ({ title: c.label, href: c.to ?? '/' }))} />
         : <TopNavItem key={i.label} label={i.label} href={i.to} isSelected={isOpen(i.to, path)} />)) : undefined}
-      endContent={<><IconButton label="Search" tooltip="Command or Ctrl + K" variant="ghost" icon={<Icon icon={MagnifyingGlassIcon} size="sm" />} onClick={onSearch} /><Account isInBar /></>} />
+      endContent={<><IconButton label="Search" tooltip="Command or Ctrl + K" variant="ghost" icon={<Icon icon={MagnifyingGlassIcon} size="sm" />} onClick={onSearch} /><Account live={live} isInBar /></>} />
   );
 }
