@@ -1,6 +1,6 @@
 // This portal: its name, its menu and its screens. A new screen is one file in src/pages and one line here.
 import { lazy } from 'react';
-import { ArrowPathIcon, ChartBarSquareIcon, CodeBracketIcon, Cog6ToothIcon, CubeIcon, FolderIcon, HomeIcon, QuestionMarkCircleIcon, RectangleGroupIcon, ShieldCheckIcon, WindowIcon } from '@heroicons/react/24/outline';
+import { ArrowPathIcon, ChartBarSquareIcon, CodeBracketIcon, Cog6ToothIcon, CubeIcon, FolderIcon, HomeIcon, QuestionMarkCircleIcon, RectangleGroupIcon, DocumentTextIcon, ShieldCheckIcon, WindowIcon } from '@heroicons/react/24/outline';
 import { Cog6ToothIcon as Cog6ToothSolid, FolderIcon as FolderSolid, HomeIcon as HomeSolid } from '@heroicons/react/24/solid';
 import { definePortal } from './kit/config.ts';
 
@@ -45,6 +45,7 @@ export default definePortal({
   links: [
     { label: 'Help', href: 'https://learn.flisk.si/', icon: QuestionMarkCircleIcon },
     { label: 'Source', href: 'https://github.com/flisk-sh/portal-template', icon: CodeBracketIcon },
-    { label: 'Privacy', href: 'https://github.com/flisk-sh/portal-template/blob/main/PRIVACY.md', icon: ShieldCheckIcon },
+    { label: 'Privacy', href: '/privacy', icon: ShieldCheckIcon },
+    { label: 'Terms', href: 'https://flisk.si/terms/', icon: DocumentTextIcon },
   ],
 });
