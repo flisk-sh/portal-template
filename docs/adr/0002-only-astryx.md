@@ -32,4 +32,4 @@ When something is missing, in this order: another Astryx component (`bunx astryx
 
 Good: dark mode, phones, keyboards and screen readers work, because Astryx did them. An Astryx update changes every portal in the same way.
 
-Bad: some pictures cannot be made. The drawing of wires on Flisk Platform has to become a list with states. `index.html` stays, because the browser needs a page to start from: one empty `div`, and a title, a sentence and a link for readers without JavaScript. It is outside the lint, and a test allows no second file like it.
+Bad: some pictures cannot be made. The drawing of wires on Flisk Platform has to become a list with states. `index.html` stays, because the browser needs a page to start from: one empty `div`, and a title, a sentence and a link for readers without JavaScript. GEL asks for an animated border on that link, so its few lines of style are there too, inside `<noscript>`, where no other reader gets them. It is outside the lint, and a test allows no second file like it.
