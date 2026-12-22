@@ -15,7 +15,7 @@ A GitHub template copies its files once. After that, a fix in the template does 
 1. This repository is a GitHub template. `bun run setup "Flisk Business" business` turns a new copy into a portal.
 2. `kit/` holds everything that must be the same: the frame, the menu, search, sign-in, light and dark, the page layout, the empty and failed screens, the chart, the lint rules and the Worker side of sign-in.
 3. A portal owns the rest: `portal.config.tsx` (name, menu, screens), `src/` and `worker/`.
-4. Nobody edits `kit/` in a portal. The file `kit/KIT` holds a fingerprint, and a test fails when the folder does not match it.
+4. Nobody edits `kit/` in a portal. The file `kit/KIT` holds a fingerprint, and a test fails when the folder does not match it. A file whose first line is `// gel:shared` is left out: flisk-sh/gel owns it and renews it in every repository (`kit/server/flisk-session.js`, flisk-sh/connectors ADR 0142).
 5. A change goes into this repository first. In a portal, `bun run kit update` takes it. A weekly check in each portal turns red when its kit is behind.
 
 ## Considered options
