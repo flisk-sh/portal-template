@@ -17,7 +17,7 @@ bun run dev
 
 `setup` writes the name and the address, and removes the examples. Change the sample screens in `src/pages/` into your own.
 
-To put it online, give it a `deploy.yml` like the one in [flisk-sh/platform](https://github.com/flisk-sh/platform/blob/main/.github/workflows/deploy.yml), with `after_deploy: bun kit/worker-secrets.ts`. That makes the session secret on the first deploy.
+To put it online, give it a `deploy.yml` like the one in [flisk-sh/platform](https://github.com/flisk-sh/platform/blob/main/.github/workflows/deploy.yml), with `after_deploy: bun kit/server/worker-secrets.ts`. That makes the session secret on the first deploy.
 
 ## Look at it first
 
