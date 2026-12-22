@@ -47,5 +47,10 @@ test('the menu lights the section you are in', () => {
 
 test('search finds every screen that can be opened without an id', () => {
   const ids = findables(portal).map((f) => f.id);
-  for (const s of portal.screens) expect(ids.includes(s.path)).toBe(!s.path.includes(':'));
+  for (const s of portal.screens) expect(ids.includes(s.path)).toBe(!s.path.includes(':') && !s.isHidden);
+});
+
+test('search finds what a portal adds while it runs', () => {
+  const find = [{ id: 'p1', label: 'My shop', group: 'Projects', to: '/p/1', icon: FolderIcon }];
+  expect(findables(portal, { find }).find((f) => f.id === 'p1')).toMatchObject({ label: 'My shop', auxiliaryData: { group: 'Projects', to: '/p/1', words: [] } });
 });

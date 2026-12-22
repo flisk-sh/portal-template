@@ -4,10 +4,21 @@
 // It writes the name and the address, and removes the examples. The sample screens stay, to be changed into real ones.
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
+/** Leaves out the lines from "// examples:start" to "// examples:end". */
+function keep() {
+  let isExample = false;
+  return (line: string) => {
+    if (line.includes('// examples:start')) isExample = true;
+    const kept = !isExample;
+    if (line.includes('// examples:end')) isExample = false;
+    return kept;
+  };
+}
+
 /** Pure: the text of one file for the new portal. */
 export function rename(text: string, name: string, slug: string): string {
   return text
-    .replace(/^[ \t]*\/\/ examples:start.*\n[\s\S]*?\/\/ examples:end.*\n/gm, '')
+    .split('\n').filter(keep()).join('\n')
     .replaceAll('flisk-sh/portal-template/blob/main/PRIVACY.md', `flisk-sh/${slug}/blob/main/PRIVACY.md`)
     .replaceAll('github.com/flisk-sh/portal-template', `github.com/flisk-sh/${slug}`)
     .replaceAll('portal-template.flisk.si', `${slug}.flisk.si`)
@@ -27,7 +38,7 @@ if (import.meta.main) {
   for (const f of FILES) if (existsSync(f)) writeFileSync(f, rename(readFileSync(f, 'utf8'), name, slug));
   // Icons that only the examples used.
   const config = readFileSync('portal.config.tsx', 'utf8');
-  const body = config.replace(/^import .*$/gm, '');
+  const body = config.split('\n').filter((l) => !l.startsWith('import ')).join('\n');
   writeFileSync('portal.config.tsx', config.replace(/^import \{([^}]*)\} from '(@heroicons[^']*)';\n/gm, (_, names: string, from: string) => {
     const used = names.split(',').map((n) => n.trim()).filter((n) => new RegExp(`\\b${n.split(' as ').at(-1)}\\b`).test(body));
     return used.length ? `import { ${used.join(', ')} } from '${from}';\n` : '';

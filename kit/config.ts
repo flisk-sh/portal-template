@@ -1,5 +1,5 @@
 // What a portal says about itself. Everything else (the frame, the menu, search, sign-in, light and dark) is the kit.
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import type { IconType } from '@astryxdesign/core/Icon';
 import type { StatusDotVariant } from '@astryxdesign/core/StatusDot';
 
@@ -38,6 +38,18 @@ export interface MenuSection {
   items: MenuItem[];
 }
 
+/** One result in search, next to the screens. */
+export interface Findable { id: string; label: string; group: string; to: string; icon: IconType; words?: string[]; about?: string }
+
+/** What a portal only knows while it runs: a person's own projects, for example. */
+export interface Live {
+  /** Sections after the fixed menu. */
+  menu?: MenuSection[];
+  find?: Findable[];
+  /** Rows in the account menu, after "Sign out". Shown to signed-in people. */
+  account?: { label: string; icon: IconType; variant?: 'destructive'; onClick: () => void }[];
+}
+
 export interface PortalConfig {
   /** "Flisk Platform" */
   name: string;
@@ -47,9 +59,13 @@ export interface PortalConfig {
   menu: MenuSection[];
   screens: Screen[];
   /** The one thing people come here to make. It gets the button on top of the menu. */
-  create?: { label: string; to: string };
+  create?: { label: string; to: string; needsSignIn?: boolean };
   /** The row under the menu: help, source, privacy. */
   links: { label: string; href: string; icon: IconType }[];
+  /** Goes around all screens, for state that they share. */
+  around?: ComponentType<{ children: ReactNode }>;
+  /** A hook. Keep what it returns stable with useMemo. */
+  useLive?: () => Live;
 }
 
 /** Types the config where it is written, and refuses a menu item that leads nowhere. */

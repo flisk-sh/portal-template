@@ -6,7 +6,7 @@ import { cookieNames, makeSession } from '../kit/server/session.ts';
 const ORIGIN = 'https://try.flisk.si';
 const names = cookieNames('try');
 const b64u = (b: ArrayBuffer | string) => Buffer.from(b as string).toString('base64url');
-const worker = createWorker({ slug: 'try', api: ({ url, user }) => (url.pathname === '/api/hello' ? json({ hello: user.login }) : null) });
+const worker = createWorker({ slug: 'try', open: ({ url, now }) => (url.pathname === '/api/time' ? json({ now }) : null), api: ({ url, user }) => (url.pathname === '/api/hello' ? json({ hello: user.login }) : null) });
 let env: PortalEnv & { SESSION_SECRET: string };
 let keys: CryptoKeyPair;
 beforeAll(async () => {
@@ -64,4 +64,10 @@ test('the API needs a signed-in person, our own page, and the account the page w
 test('after sign-in you never land on another site', () => {
   for (const bad of ['//evil.com', '/\\evil.com', 'https://evil.com', 'javascript:alert(1)', '', null]) expect(safeNext(bad)).toBe('/');
   expect(safeNext('/projects?x=1')).toBe('/projects?x=1');
+});
+
+test('an open path answers everyone, and still refuses a change from another site', async () => {
+  const at = (init: RequestInit = {}) => worker.handle(new Request(`${ORIGIN}/api/time`, init), env, undefined, { now: 5 });
+  expect(await (await at()).json()).toEqual({ now: 5 });
+  expect((await at({ method: 'POST', headers: { origin: 'https://evil.example' } })).status).toBe(403);
 });
