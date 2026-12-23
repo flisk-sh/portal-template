@@ -1,4 +1,4 @@
-// gel:shared flisk-session/flisk-session.js 654f3abb
+// gel:shared flisk-session/flisk-session.js 6c67507e
 // Sign-in for a Flisk site, through login.flisk.si (flisk-sh/connectors ADR 0126, 0133 and 0142). No packages, no database.
 // Runs in a Worker, in bun and in node. A site never writes its own version of this: change the source in flisk-sh/gel.
 //
@@ -24,7 +24,7 @@ const STATE_SECONDS = 600;
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 /** @param {ArrayBuffer | Uint8Array} buf */
-const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
 /** @param {string} s */
 const bytes = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 /** @param {string} s */
@@ -51,8 +51,9 @@ export const safeNext = (next) => (next && /^\/(?!\/)[\x21-\x7e]{0,600}$/.test(n
 export async function verifyLoginToken(token, publicKey, audience, now = Date.now()) {
   if (!token || !publicKey) return null;
   try {
-    const [payload, sig, extra] = token.split('.');
-    if (!payload || !sig || extra !== undefined) return null;
+    const parts = token.split('.');
+    const [payload, sig] = parts;
+    if (parts.length !== 2 || !payload || !sig) return null;
     const key = await crypto.subtle.importKey('raw', bytes(publicKey), 'Ed25519', false, ['verify']);
     if (!(await crypto.subtle.verify('Ed25519', key, bytes(sig), enc.encode(payload)))) return null;
     const p = parse(payload);
@@ -88,7 +89,8 @@ export function fliskSession({ slug, days = 30, donePath = '/auth/done' }) {
     ready: (env) => !!(env.SESSION_SECRET && env.LOGIN_PUBLIC_KEY),
 
     /**
-     * To login.flisk.si and back to donePath. ?next= is where the person goes after; ?switch=1 opens the account picker.
+     * To login.flisk.si and back to donePath. ?next= is where the person goes after; ?switch=1 opens the account picker,
+     * and ?as=<GitHub name> suggests that account in it.
      * The session they have now stays until the new sign-in is complete.
      * @param {Request} request @param {SessionEnv} env @param {{ next?: string }} [options]
      */
@@ -98,6 +100,8 @@ export function fliskSession({ slug, days = 30, donePath = '/auth/done' }) {
       const to = new URL('/start', env.LOGIN_ORIGIN || 'https://login.flisk.si');
       to.searchParams.set('return', `${env.PUBLIC_ORIGIN}${donePath}?s=${state}`);
       if (query.get('switch') === '1') to.searchParams.set('prompt', 'select_account');
+      const as = query.get('as') || '';
+      if (NAME.test(as)) to.searchParams.set('login_hint', as);
       const next = encodeURIComponent(safeNext(options.next ?? query.get('next')));
       return redirect(to.href, [cookie(env, names(env).state, `${state}.${next}`, STATE_SECONDS)]);
     },
@@ -140,8 +144,9 @@ export function fliskSession({ slug, days = 30, donePath = '/auth/done' }) {
 
     /** The signed-in person, or null. @param {Request} request @param {SessionEnv} env @returns {Promise<User | null>} */
     async read(request, env, now = Date.now()) {
-      const [head, claims, sig, extra] = cookieOf(request, names(env).session).split('.');
-      if (!env.SESSION_SECRET || !head || !claims || !sig || extra !== undefined) return null;
+      const parts = cookieOf(request, names(env).session).split('.');
+      const [head, claims, sig] = parts;
+      if (!env.SESSION_SECRET || parts.length !== 3 || !head || !claims || !sig) return null;
       try {
         if (parse(head).alg !== 'HS256') return null;
         if (!(await crypto.subtle.verify('HMAC', await macKey(env.SESSION_SECRET), bytes(sig), enc.encode(`${head}.${claims}`)))) return null;
