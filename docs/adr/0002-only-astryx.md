@@ -15,7 +15,7 @@ A screen may not contain an HTML element, a style of our own, or another UI libr
 Three rules in `kit/lint/astryx-only.js`, all errors:
 
 1. **`no-html`**: no lowercase tag in JSX (also not `svg`), no tag behind a name (`const Tag = 'div'`), no `as="div"`, no `createElement('div')`, no `dangerouslySetInnerHTML`, no `innerHTML`.
-2. **`no-own-style`**: no `className`, `style` or `xstyle`, and no stylesheet. `kit/theme.ts` loads the four Astryx sheets and is the only place that may.
+2. **`no-own-style`**: no `className`, `style` or `xstyle`, and no stylesheet. `kit/theme.ts` loads the four Astryx sheets and `kit/flisk-sans.css` (the Flisk Sans tokens) and is the only place that may.
 3. **`only-astryx`**: screens import React, Astryx and Heroicons. Charts come from `kit/Chart.tsx`, the one file that may use Recharts, as Astryx's own dashboard pages do.
 
 Comments like `eslint-disable` do nothing here (`noInlineConfig`). TypeScript checks that every prop exists.

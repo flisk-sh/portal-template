@@ -16,3 +16,5 @@ You sign in at login.flisk.si with GitHub. We get your GitHub name and number. W
 | `<portal>_sidebar` | How wide the sidebar is, and if it is folded |
 
 Your picture comes from github.com when you are signed in.
+
+The typeface, Flisk Sans, loads from GitHub (raw.githubusercontent.com, with its stylesheet from flisk.si), so GitHub receives your IP address.
