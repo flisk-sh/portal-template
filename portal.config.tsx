@@ -45,7 +45,7 @@ export default definePortal({
   links: [
     { label: 'Help', href: 'https://learn.flisk.si/', icon: QuestionMarkCircleIcon },
     { label: 'Source', href: 'https://github.com/flisk-sh/portal-template', icon: CodeBracketIcon },
-    { label: 'Privacy', href: '/privacy', icon: ShieldCheckIcon },
+    { label: 'Privacy', href: 'https://flisk.si/privacy/', icon: ShieldCheckIcon },
     { label: 'Terms', href: 'https://flisk.si/terms/', icon: DocumentTextIcon },
   ],
 });
