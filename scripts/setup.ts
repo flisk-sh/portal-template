@@ -24,6 +24,7 @@ export function rename(text: string, name: string, slug: string): string {
     .replaceAll('portal-template.flisk.si', `${slug}.flisk.si`)
     .replaceAll('flisk-portal-template', `flisk-${slug}`)
     .replaceAll("'portal-template'", `'${slug}'`)
+    .replaceAll('app = "portal-template"', `app = "${slug}"`)
     .replaceAll('"name": "portal-template"', `"name": "flisk-${slug}"`)
     .replaceAll('Portal template', name);
 }
