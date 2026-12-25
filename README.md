@@ -43,6 +43,16 @@ export default function Domains() {
 
 Two lines in `portal.config.tsx`, one in `screens` and one in `menu`. Search finds it by itself. A menu item without a screen stops the build's tests.
 
+## Add a screen to a chosen thing
+
+The choice on top of the menu says which project the menu is about. Its screens are one list in `src/projects.ts`:
+
+```ts
+{ part: 'domains', label: 'Domains', icon: GlobeAltIcon },
+```
+
+Then a file in `src/pages/` that ends with `export default screen('Domains', Domains)`, and its line `/p/:id/domains` in `portal.config.tsx`. A portal about something else, such as sites, gives `defineThings` another `base`.
+
 Do not start from an empty file: **Page kinds** in the menu says which of the 58 Astryx pages answers which question.
 
 ## What is where
@@ -63,7 +73,7 @@ In a portal, `bun run kit update` takes the newest kit.
 - No HTML, no `className`, no `style`, no stylesheet, no other UI library. Comments cannot switch this off.
 - Need something? `bunx astryx search "date range"`.
 
-The reasons are in [docs/adr](docs/adr): [one kit](docs/adr/0001-one-template-one-kit.md), [only Astryx](docs/adr/0002-only-astryx.md), [one frame](docs/adr/0003-one-shell.md), [sign-in](docs/adr/0004-sign-in-comes-with-the-kit.md).
+The reasons are in [docs/adr](docs/adr): [one kit](docs/adr/0001-one-template-one-kit.md), [only Astryx](docs/adr/0002-only-astryx.md), [one frame](docs/adr/0003-one-shell.md), [sign-in](docs/adr/0004-sign-in-comes-with-the-kit.md), [the menu about one thing](docs/adr/0005-the-menu-is-about-one-chosen-thing.md).
 
 Looking for API keys and a metered proxy in front of a model? That is [flisk-template-portal](https://github.com/flisk-sh/flisk-template-portal).
 

@@ -18,6 +18,7 @@ import { useToast } from '@astryxdesign/core/Toast';
 import { useMediaQuery } from '@astryxdesign/core/hooks';
 import { ArrowTopRightOnSquareIcon, EyeIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { Page } from '../../kit/Page.tsx';
+import { project } from '../projects.ts';
 import { projects as sample, STATUS, type Project } from '../sample.ts';
 
 type Row = Project & Record<string, unknown>;
@@ -64,7 +65,7 @@ export default function Projects() {
   };
   const what = doomed.length === 1 ? rows.find((r) => r.id === doomed[0])?.name ?? 'this project' : `${doomed.length} projects`;
 
-  const name: TableColumn<Row> = { key: 'name', header: 'Name', sortable: true, width: proportional(2), renderCell: (r) => <VStack gap={0}><Link href={`/projects/${r.id}`} weight="medium">{r.name}</Link><Text type="supporting" color="secondary" maxLines={1}>{r.site}</Text></VStack> };
+  const name: TableColumn<Row> = { key: 'name', header: 'Name', sortable: true, width: proportional(2), renderCell: (r) => <VStack gap={0}><Link href={project.path(r.id)} weight="medium">{r.name}</Link><Text type="supporting" color="secondary" maxLines={1}>{r.site}</Text></VStack> };
   const status: TableColumn<Row> = { key: 'status', header: 'Status', sortable: true, width: pixel(120), renderCell: (r) => <StatusCell status={r.status} /> };
   const actions: TableColumn<Row> = {
     key: 'actions', header: <VisuallyHidden>Actions</VisuallyHidden>, width: pixel(80), align: 'end',
@@ -96,7 +97,7 @@ export default function Projects() {
               <MetadataListItem label="Owner">{open.owner}</MetadataListItem>
               <MetadataListItem label="Visitors">{open.visitors.toLocaleString('en')}</MetadataListItem>
             </MetadataList>
-            <HStack gap={2}><Button label="Open project" variant="primary" href={`/projects/${open.id}`} /><Button label="Delete" variant="destructive" onClick={() => ask([open.id])} /></HStack>
+            <HStack gap={2}><Button label="Open project" variant="primary" href={project.path(open.id)} /><Button label="Delete" variant="destructive" onClick={() => ask([open.id])} /></HStack>
           </VStack>
         ),
       }}>
