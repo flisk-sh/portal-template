@@ -17,6 +17,7 @@ A person comes to a portal to work on one thing: an app on Flisk Platform, a web
 3. The thing is in the address and nowhere else, so a link, a reload and the back button work.
 4. The sample projects of this template use it, so a new portal has this menu from its first day.
 5. A screen of the thing replaces a tab. Tabs stay for two views of the same screen.
+6. The screens are in the menu for everyone. With nothing chosen, or signed out, `/deploy` is the address, and `Choose` asks which thing. At first the menu showed them only after a choice, so a visitor saw no new menu at all (changed 2026-12-25).
 
 ## Considered options
 
