@@ -17,7 +17,7 @@ export default function States() {
       {tab === 'loading' && <LoadingRows />}
       {tab === 'empty' && <Empty icon={FolderPlusIcon} title="No projects yet" message="A project is one website you look after." action={<Button variant="primary" label="New project" href="/projects/new" />} />}
       {tab === 'failed' && <Failed message="No connection. Check your network and try again." onRetry={() => toast({ body: 'Trying again' })} />}
-      {tab === 'signin' && <SignIn name="Portal" icon={CubeIcon} />}
+      {tab === 'signin' && <SignIn name="Portal" title="Projects" icon={CubeIcon} />}
       {tab === 'news' && (
         <VStack gap={4}>
           <Banner status="info" title="We move to a faster server tonight" description="Your site stays up." isDismissable />
