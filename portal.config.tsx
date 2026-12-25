@@ -3,6 +3,7 @@ import { lazy } from 'react';
 import { ArrowPathIcon, ChartBarSquareIcon, CodeBracketIcon, Cog6ToothIcon, CubeIcon, FolderIcon, HomeIcon, QuestionMarkCircleIcon, RectangleGroupIcon, DocumentTextIcon, ShieldCheckIcon, WindowIcon } from '@heroicons/react/24/outline';
 import { Cog6ToothIcon as Cog6ToothSolid, FolderIcon as FolderSolid, HomeIcon as HomeSolid } from '@heroicons/react/24/solid';
 import { definePortal } from './kit/config.ts';
+import { Choose, useLive } from './src/projects.ts';
 
 const Settings = lazy(() => import('./src/pages/Settings.tsx'));
 
@@ -31,7 +32,12 @@ export default definePortal({
     { path: '/', title: 'Home', page: lazy(() => import('./src/pages/Home.tsx')), words: ['start', 'numbers', 'visitors'] },
     { path: '/projects', title: 'Projects', page: lazy(() => import('./src/pages/Projects.tsx')), words: ['sites', 'list'] },
     { path: '/projects/new', title: 'New project', page: lazy(() => import('./src/pages/NewProject.tsx')), words: ['add', 'create'] },
-    { path: '/projects/:id', title: 'Project', page: lazy(() => import('./src/pages/Project.tsx')) },
+    // The screens of a chosen project, and where to choose one (src/projects.ts).
+    { path: '/p/:id', title: 'Project', page: lazy(() => import('./src/pages/Project.tsx')) },
+    { path: '/p/:id/activity', title: 'Activity', page: lazy(() => import('./src/pages/Activity.tsx')) },
+    { path: '/p/:id/connect', title: 'Connect', page: lazy(() => import('./src/pages/Connect.tsx')) },
+    { path: '/activity', title: 'Activity', page: Choose, words: ['history'] },
+    { path: '/connect', title: 'Connect', page: Choose, words: ['code'] },
     { path: '/settings', title: 'Appearance', page: Settings, words: ['settings', 'dark', 'light', 'theme'] },
     { path: '/settings/notifications', title: 'Notifications', page: () => <Settings params={{ part: 'notifications' }} />, words: ['settings', 'email'] },
     { path: '/settings/data', title: 'Your data', page: () => <Settings params={{ part: 'data' }} />, words: ['settings', 'delete', 'privacy'] },
@@ -48,4 +54,5 @@ export default definePortal({
     { label: 'Privacy', href: 'https://flisk.si/privacy/', icon: ShieldCheckIcon },
     { label: 'Terms', href: 'https://flisk.si/terms/', icon: DocumentTextIcon },
   ],
+  useLive,
 });

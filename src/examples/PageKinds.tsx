@@ -5,11 +5,12 @@ import { VStack } from '@astryxdesign/core/Stack';
 import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { Page } from '../../kit/Page.tsx';
+import { project } from '../projects.ts';
 
 const HERE = [
   { need: 'How is it going?', screen: 'Home', to: '/', from: 'dashboard' },
   { need: 'Find one of many', screen: 'Projects', to: '/projects', from: 'table-filter' },
-  { need: 'Look at one', screen: 'A project', to: '/projects/corner-bakery', from: 'detail-page' },
+  { need: 'Look at one', screen: 'A project', to: project.path('corner-bakery'), from: 'detail-page' },
   { need: 'Make a new one', screen: 'New project', to: '/projects/new', from: 'form-wizard' },
   { need: 'Change how it works', screen: 'Settings', to: '/settings', from: 'settings' },
 ];

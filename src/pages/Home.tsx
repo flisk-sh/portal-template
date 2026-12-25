@@ -16,6 +16,7 @@ import { Timestamp } from '@astryxdesign/core/Timestamp';
 import { ArrowTrendingDownIcon, ArrowTrendingUpIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
 import { CheckCircleIcon as CheckCircleSolid } from '@heroicons/react/24/solid';
 import { Page } from '../../kit/Page.tsx';
+import { project } from '../projects.ts';
 import { projects, STATUS, visits } from '../sample.ts';
 
 const Chart = lazy(() => import('../../kit/Chart.tsx'));
@@ -28,7 +29,7 @@ const NUMBERS = [
 ];
 const STEPS = [
   { label: 'Add your first project', to: '/projects/new', isDone: true },
-  { label: 'Connect your domain', to: '/projects/corner-bakery', isDone: true },
+  { label: 'Connect your domain', to: project.path('corner-bakery'), isDone: true },
   { label: 'Choose what we tell you about', to: '/settings/notifications', isDone: false },
 ];
 
@@ -68,7 +69,7 @@ export default function Home() {
             <HStack vAlign="center"><StackItem size="fill"><Heading level={2}>Changed lately</Heading></StackItem><Link href="/projects">All projects</Link></HStack>
             <List hasDividers>
               {projects.slice(0, 5).map((p) => (
-                <ListItem key={p.id} label={p.name} description={p.site} href={`/projects/${p.id}`}
+                <ListItem key={p.id} label={p.name} description={p.site} href={project.path(p.id)}
                   startContent={<StatusDot variant={STATUS[p.status].variant} label={STATUS[p.status].label} />}
                   endContent={<Timestamp value={p.updated} format="date" color="secondary" />} />
               ))}
