@@ -6,13 +6,13 @@ import { FAMILY_FRAME, useLook, type Frame } from '../../kit/look.tsx';
 import { Page } from '../../kit/Page.tsx';
 
 const MENUS: [Frame['menu'], string, string][] = [
-  ['side', 'On the side', 'Room for sections and for more items later. Every Flisk portal has this one.'],
+  ['side', 'On the side', 'Room for sections and for more items later.'],
   ['top', 'On top', 'For a few items that will stay few, over a wide page.'],
   ['both', 'Both', 'The top is for the whole suite, the side is for one product.'],
 ];
 const BACKS: [Frame['background'], string, string][] = [
-  ['section', 'Section', 'The menu is one surface with a line beside it. Every Flisk portal has this one.'],
-  ['elevated', 'Raised', 'The page is a sheet that lies on the menu.'],
+  ['section', 'Section', 'The menu is one surface with a line beside it.'],
+  ['elevated', 'Raised', 'The page is a sheet that lies on the menu. Every Flisk portal has this one.'],
   ['wash', 'Wash', 'The menu has a light gray ground.'],
   ['surface', 'Surface', 'The menu and the page are the same color.'],
 ];

@@ -14,17 +14,17 @@ export default definePortal({
   create: { label: 'New project', to: '/projects/new' },
   menu: [
     { title: 'Portal', isTitleHidden: true, items: [
-      { label: 'Home', to: '/', icon: HomeIcon, selectedIcon: HomeSolid },
-      { label: 'Projects', to: '/projects', icon: FolderIcon, selectedIcon: FolderSolid, count: 3 },
-      { label: 'Settings', icon: Cog6ToothIcon, selectedIcon: Cog6ToothSolid, items: [
+      { label: 'Home', to: '/', icon: HomeIcon, selectedIcon: HomeSolid, picture: 'websites' },
+      { label: 'Projects', to: '/projects', icon: FolderIcon, selectedIcon: FolderSolid, picture: 'stack', count: 3 },
+      { label: 'Settings', icon: Cog6ToothIcon, selectedIcon: Cog6ToothSolid, picture: 'control', items: [
         { label: 'Appearance', to: '/settings' }, { label: 'Notifications', to: '/settings/notifications' }, { label: 'Your data', to: '/settings/data' }] },
     ] },
     // examples:start (bun run setup removes this part)
     { title: 'What Astryx offers', items: [
-      { label: 'Sidebar options', to: '/examples/sidebars', icon: RectangleGroupIcon },
-      { label: 'Frame options', to: '/examples/frames', icon: WindowIcon },
-      { label: 'Page kinds', to: '/examples/pages', icon: ChartBarSquareIcon },
-      { label: 'Loading, empty, failed', to: '/examples/states', icon: ArrowPathIcon },
+      { label: 'Sidebar options', to: '/examples/sidebars', icon: RectangleGroupIcon, picture: 'template' },
+      { label: 'Frame options', to: '/examples/frames', icon: WindowIcon, picture: 'browser' },
+      { label: 'Page kinds', to: '/examples/pages', icon: ChartBarSquareIcon, picture: 'cilytics' },
+      { label: 'Loading, empty, failed', to: '/examples/states', icon: ArrowPathIcon, picture: 'live-preview' },
     ] },
     // examples:end
   ],

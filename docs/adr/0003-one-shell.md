@@ -27,7 +27,8 @@ Left out: a menu on every row (it is in the table already), a filter for the men
 ## The frame
 
 - **On the side**, not on top. Astryx advises it when the menu can still grow, and ours will.
-- **The `section` background.** Of the four, it is the quietest and it works the same in dark.
+- **The `elevated` background.** The sidebar is a soft grey and the page is white, so the two are told apart at a glance. It was `section`, a white sidebar behind a thin line, until 2026-12-25: next to the design that the owner had approved, it looked empty.
+- **Color pictures in the menu.** An item can name a picture of the Flisk family, `picture: 'chat'`. It is the picture that the shared header and the other sites show for the same service, so a person knows it before reading. Search and small places keep the line icon.
 - **Under 768 px** the sidebar is a drawer, and the bar on top has search.
 - **The side panel** with details becomes a sheet from the bottom under 1024 px.
 - **Text and settings are 640 px wide, mixed pages 960, tables and charts take all the room.** These are the numbers Astryx gives.
