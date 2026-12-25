@@ -11,9 +11,9 @@ import { thingPages } from '../kit/ThingScreen.tsx';
 import { projects, type Project } from './sample.ts';
 
 export const project = defineThings({ base: '/p', screens: [
-  { part: '', label: 'Overview', icon: RectangleStackIcon, selectedIcon: StackSolid },
-  { part: 'activity', label: 'Activity', icon: BoltIcon, selectedIcon: BoltSolid },
-  { part: 'connect', label: 'Connect', icon: CodeBracketSquareIcon, selectedIcon: CodeSolid },
+  { part: '', label: 'Overview', icon: RectangleStackIcon, selectedIcon: StackSolid, picture: 'platform' },
+  { part: 'activity', label: 'Activity', icon: BoltIcon, selectedIcon: BoltSolid, picture: 'traces' },
+  { part: 'connect', label: 'Connect', icon: CodeBracketSquareIcon, selectedIcon: CodeSolid, picture: 'connectors' },
 ] });
 
 // A real portal reads them from its API, as flisk-sh/platform does in src/projects.tsx.
