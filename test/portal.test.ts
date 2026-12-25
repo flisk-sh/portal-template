@@ -6,7 +6,7 @@ import { FolderIcon } from '@heroicons/react/24/outline';
 import { definePortal, findScreen, matchPath, menuPaths, type PortalConfig } from '../kit/config.ts';
 import { findables } from '../kit/Finder.tsx';
 import { mayReload } from '../kit/Guard.tsx';
-import { isOpen } from '../kit/Menu.tsx';
+import { isLit, isOpen } from '../kit/Menu.tsx';
 import portal from '../portal.config.tsx';
 import { fingerprint, stampOf } from '../scripts/kit.ts';
 
@@ -78,6 +78,16 @@ test('the menu lights the section you are in', () => {
   expect(isOpen('/projects', '/projects/42')).toBe(true);
   expect(isOpen('/projects', '/projects-old')).toBe(false);
   expect(isOpen('/', '/projects')).toBe(false);
+});
+
+test('of two items where one address holds the other, only the closer one is lit', () => {
+  const items = [{ label: 'Overview', to: '/p/1' }, { label: 'Deploy', to: '/p/1/deploy' }];
+  const lit = (path: string) => items.filter((i) => isLit(i.to, path, items)).map((i) => i.label);
+  expect(lit('/p/1')).toEqual(['Overview']);
+  expect(lit('/p/1/deploy')).toEqual(['Deploy']);
+  expect(lit('/p/1/deploy/7')).toEqual(['Deploy']);
+  expect(lit('/p/1/other')).toEqual(['Overview']);
+  expect(lit('/p/12')).toEqual([]);
 });
 
 test('search finds every screen that can be opened without an id', () => {
