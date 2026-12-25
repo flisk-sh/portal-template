@@ -47,3 +47,9 @@ test('a comment cannot switch a rule off', async () => {
 });
 
 test('Astryx itself is fine', async () => expect(await rules(wrap('<Card padding={4}>hi</Card>'))).toEqual([]));
+
+test('a frame is allowed in kit/Window.tsx only, and nothing else is allowed there', async () => {
+  expect(await rules(wrap('<iframe />'))).toContain('astryx-only/no-html');
+  expect(await rules(wrap('<iframe />'), 'kit/Window.tsx')).toEqual([]);
+  expect(await rules(wrap('<div />'), 'kit/Window.tsx')).toContain('astryx-only/no-html');
+});
