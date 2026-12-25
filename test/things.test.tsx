@@ -4,6 +4,7 @@ import { FolderIcon } from '@heroicons/react/24/outline';
 import { findScreen } from '../kit/config.ts';
 import { defineThings } from '../kit/things.ts';
 import portal from '../portal.config.tsx';
+import { project as projectThings } from '../src/projects.ts';
 
 const things = defineThings({ base: '/p', screens: [{ part: '', label: 'Overview', icon: FolderIcon }, { part: 'deploy', label: 'Deploy', icon: FolderIcon }] });
 const all = [{ id: 'a', name: 'Shop' }, { id: 'b c', name: 'Blog' }];
@@ -22,13 +23,21 @@ test('the menu is about the chosen thing, and choosing another one keeps the scr
   expect(first?.[0]?.items.map((i) => i.to)).toEqual(['/p/a', '/p/a/deploy']);
 });
 
-test('nothing is chosen on another page or for a thing that is gone, and there is no choice without things', () => {
-  for (const at of ['/', '/p/gone/deploy']) {
-    const { scope, first } = things.live(all, at, words);
-    expect([scope?.now, scope?.options[0]?.to, first]).toEqual([undefined, '/p/a', undefined]);
-  }
-  expect(things.live([], '/p/a', words)).toEqual({});
-  expect(things.live(null, '/p/a', words)).toEqual({});
+test('with nothing chosen the screens are still in the menu, and each one asks which thing', () => {
+  const asks = [{ title: 'Your project', isTitleHidden: false, items: [{ label: 'Deploy', icon: FolderIcon, to: '/deploy' }] }];
+  // Another page, a thing that is gone, a person without things, and a signed-out visitor.
+  for (const [list, at] of [[all, '/'], [all, '/p/gone/deploy'], [[], '/p/a'], [null, '/']] as const) expect(things.live(list, at, words).first).toEqual(asks);
+  expect(things.live(all, '/', words).scope).toEqual({ ...words, now: undefined, options: [{ label: 'Shop', to: '/p/a' }, { label: 'Blog', to: '/p/b%20c' }] });
+  expect(things.live(all, '/deploy', words).scope?.options[0]?.to).toBe('/p/a/deploy');
+  for (const none of [[], null]) expect(things.live(none, '/', words).scope).toBeUndefined();
+});
+
+test('while the list is read, the menu is about the thing in the address', () => {
+  expect(things.live(null, '/p/a/deploy', words).first?.[0]?.items.map((i) => i.to)).toEqual(['/p/a', '/p/a/deploy']);
+});
+
+test('every screen of a project can be opened with nothing chosen', () => {
+  for (const { part } of projectThings.screens) expect([part, Boolean(findScreen(portal.screens, `/${part}`))]).toEqual([part, true]);
 });
 
 test('a list of screens that cannot work is refused at the start', () => {
