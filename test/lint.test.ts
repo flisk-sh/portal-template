@@ -46,6 +46,14 @@ test('a comment cannot switch a rule off', async () => {
   expect(await rules(`// eslint-disable-next-line astryx-only/no-html\nexport const X = () => <div />;\n`)).toContain('astryx-only/no-html');
 });
 
+test('the map may place its points and draw lines, and no other file may', async () => {
+  const code = wrap('<div style={{ left: 0 }}><svg><line /></svg></div>');
+  expect(await rules(code, 'kit/Map.tsx')).toEqual([]);
+  expect(await rules(code, 'src/pages/Map.tsx')).toContain('astryx-only/no-own-style');
+  expect(await rules(wrap('<span />'), 'kit/Map.tsx')).toContain('astryx-only/no-html');
+  expect(await rules(wrap('<Card className="a" />'), 'kit/Map.tsx')).toContain('astryx-only/no-own-style');
+});
+
 test('Astryx itself is fine', async () => expect(await rules(wrap('<Card padding={4}>hi</Card>'))).toEqual([]));
 
 test('a frame is allowed in kit/Window.tsx only, and nothing else is allowed there', async () => {
