@@ -78,7 +78,9 @@ const Switcher = ({ name }: { name: string }) => (
   </NavHeadingMenu>
 );
 
-const Mark = ({ config }: { config: PortalConfig }) => <NavIcon icon={<Icon icon={config.icon} size="sm" />} />;
+const Mark = ({ config }: { config: PortalConfig }) => (config.picture
+  ? <Avatar src={pictureUrl(config.picture)} alt="" name={config.name} shape="rounded" size={32} tooltip={false} aria-hidden="true" />
+  : <NavIcon icon={<Icon icon={config.icon} size="sm" />} />);
 
 /** The chosen thing the menu is about. A closed sidebar has no room for its name, so there it is chosen after opening the sidebar. */
 function Choice({ scope: { label, placeholder, now, options } }: { scope: Scope }) {
