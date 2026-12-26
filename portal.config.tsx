@@ -1,6 +1,6 @@
 // This portal: its name, its menu and its screens. A new screen is one file in src/pages and one line here.
 import { lazy } from 'react';
-import { ArrowPathIcon, ChartBarSquareIcon, CodeBracketIcon, Cog6ToothIcon, CubeIcon, FolderIcon, HomeIcon, QuestionMarkCircleIcon, RectangleGroupIcon, DocumentTextIcon, ShieldCheckIcon, WindowIcon } from '@heroicons/react/24/outline';
+import { ArrowPathIcon, ChartBarSquareIcon, CodeBracketIcon, Cog6ToothIcon, CubeIcon, FolderIcon, HomeIcon, QuestionMarkCircleIcon, RectangleGroupIcon, DocumentTextIcon, MapIcon, ShieldCheckIcon, WindowIcon } from '@heroicons/react/24/outline';
 import { Cog6ToothIcon as Cog6ToothSolid, FolderIcon as FolderSolid, HomeIcon as HomeSolid } from '@heroicons/react/24/solid';
 import { definePortal } from './kit/config.ts';
 import { Choose, useLive } from './src/projects.ts';
@@ -24,6 +24,7 @@ export default definePortal({
       { label: 'Sidebar options', to: '/examples/sidebars', icon: RectangleGroupIcon, picture: 'template' },
       { label: 'Frame options', to: '/examples/frames', icon: WindowIcon, picture: 'browser' },
       { label: 'Page kinds', to: '/examples/pages', icon: ChartBarSquareIcon, picture: 'cilytics' },
+      { label: 'Maps', to: '/examples/maps', icon: MapIcon, picture: 'maps' },
       { label: 'Loading, empty, failed', to: '/examples/states', icon: ArrowPathIcon, picture: 'live-preview' },
     ] },
     // examples:end
@@ -45,6 +46,7 @@ export default definePortal({
     { path: '/examples/sidebars', title: 'Sidebar options', page: lazy(() => import('./src/examples/Sidebars.tsx')) },
     { path: '/examples/frames', title: 'Frame options', page: lazy(() => import('./src/examples/Frames.tsx')) },
     { path: '/examples/pages', title: 'Page kinds', page: lazy(() => import('./src/examples/PageKinds.tsx')) },
+    { path: '/examples/maps', title: 'Maps', page: lazy(() => import('./src/examples/Maps.tsx')) },
     { path: '/examples/states', title: 'Loading, empty, failed', page: lazy(() => import('./src/examples/States.tsx')) },
     // examples:end
   ],
