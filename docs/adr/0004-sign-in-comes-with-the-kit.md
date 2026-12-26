@@ -19,3 +19,5 @@ A portal signs people in at login.flisk.si, as decided in [flisk-sh/connectors](
 Good: a security fix is made once, and the tests for it come with the kit.
 
 Bad: a portal that lets people in without GitHub needs a decision in flisk-sh/connectors first.
+
+**A portal without sign-in (added 2026-12-26).** `hasNoSignIn: true` in `portal.config.tsx` leaves it out of the menu, and no page asks `/api/me`. On Flisk Trends, which is open to everybody, that question was a Worker request for each page view: one search robot made about 1,550 of them in a day, out of the 100,000 that all Flisk sites share.

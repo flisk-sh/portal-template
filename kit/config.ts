@@ -71,6 +71,9 @@ export interface PortalConfig {
   create?: { label: string; to: string; needsSignIn?: boolean };
   /** The row under the menu: help, source, privacy. */
   links: { label: string; href: string; icon: IconType }[];
+  /** For a portal where nobody signs in: no sign-in in the menu, and no page asks the Worker who is there. Otherwise every page view,
+   *  also of a robot, is a Worker request (docs/adr/0004). Then leave /api and /auth out of run_worker_first too. */
+  hasNoSignIn?: boolean;
   /** Goes around all screens, for state that they share. */
   around?: ComponentType<{ children: ReactNode }>;
   /** A hook. Keep what it returns stable with useMemo. */
