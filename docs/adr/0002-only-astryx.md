@@ -19,6 +19,7 @@ Three rules in `kit/lint/astryx-only.js`, all errors:
 3. **`only-astryx`**: screens import React, Astryx and Heroicons. Charts come from `kit/Chart.tsx`, the one file that may use Recharts, as Astryx's own dashboard pages do.
 4. **A frame** is allowed in one file, `kit/Window.tsx`, and only for a whole Flisk app that made a page for it (added 2026-12-25 for [Platform ADR 0017](https://github.com/flisk-sh/platform/blob/main/docs/adr), which shows Flisk Chat this way). Astryx has no component for it.
 5. **Places and lines** are allowed in one file, `kit/Map.tsx`: a `div` with a `style` for where a point is, and `svg` with `line` (added 2026-12-26 for [Trends ADR 0003](https://github.com/flisk-sh/trends/tree/main/docs/adr)). Every point in it is an Astryx button. Astryx has no component for a map of things that lead to each other.
+6. **Class names** are allowed in one file, `kit/Show.tsx`, for the coloured opening and the cards with a cover (added 2026-12-26, [ADR 0006](0006-a-coloured-opening.md)). Their rules are in `kit/show.css`, which `kit/theme.ts` loads.
 
 Comments like `eslint-disable` do nothing here (`noInlineConfig`). TypeScript checks that every prop exists.
 

@@ -54,6 +54,15 @@ test('the map may place its points and draw lines, and no other file may', async
   expect(await rules(wrap('<Card className="a" />'), 'kit/Map.tsx')).toContain('astryx-only/no-own-style');
 });
 
+test('class names on plain boxes are allowed in kit/Show.tsx only', async () => {
+  const code = wrap('<div className="a"><p className="b"><a href="/x"><img src="/x.svg" alt="" /></a></p></div>');
+  expect(await rules(code, 'kit/Show.tsx')).toEqual([]);
+  expect(await rules(code, 'src/pages/Show.tsx')).toContain('astryx-only/no-own-style');
+  expect(await rules(code, 'src/Show.tsx')).toContain('astryx-only/no-html');
+  expect(await rules(wrap('<div style={{ color: "red" }} />'), 'kit/Show.tsx')).toContain('astryx-only/no-own-style');
+  expect(await rules(wrap('<svg />'), 'kit/Show.tsx')).toContain('astryx-only/no-html');
+});
+
 test('Astryx itself is fine', async () => expect(await rules(wrap('<Card padding={4}>hi</Card>'))).toEqual([]));
 
 test('a frame is allowed in kit/Window.tsx only, and nothing else is allowed there', async () => {

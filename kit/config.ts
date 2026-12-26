@@ -65,6 +65,8 @@ export interface PortalConfig {
   /** One word for storage and cookies: "platform". */
   slug: string;
   icon: IconType;
+  /** The portal's own color picture of the Flisk family, shown next to its name in place of the icon: "ship". */
+  picture?: string;
   menu: MenuSection[];
   screens: Screen[];
   /** The one thing people come here to make. It gets the button on top of the menu. */

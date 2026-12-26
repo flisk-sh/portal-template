@@ -37,7 +37,7 @@ Left out: a menu on every row (it is in the table already), a filter for the men
 
 ## The theme
 
-Astryx has seven themes. Only Neutral is marked as maintained, so it is the only one that gets fixes. A different color for each portal was considered and refused: people should learn one place.
+Astryx has seven themes. Only Neutral is marked as maintained, so it is the only one that gets fixes. A different color for each portal was considered and refused: people should learn one place. Since 2026-12-26 the opening of the first page has a color of its own ([ADR 0006](0006-a-coloured-opening.md)); the theme is still one.
 
 ## Consequences
 
