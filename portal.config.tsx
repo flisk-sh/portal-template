@@ -11,6 +11,7 @@ export default definePortal({
   name: 'Portal template',
   slug: 'portal-template',
   icon: CubeIcon,
+  color: 'purple',
   create: { label: 'New project', to: '/projects/new' },
   menu: [
     { title: 'Portal', isTitleHidden: true, items: [
