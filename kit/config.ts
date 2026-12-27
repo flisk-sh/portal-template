@@ -38,7 +38,7 @@ export interface MenuItem {
   items?: MenuItem[];
 }
 
-export interface Signal { text: string; tone?: 'good' | 'warn' | 'bad' | 'quiet' }
+export interface Signal { text: string; tone?: 'good' | 'warn' | 'bad' | 'quiet'; /** The same number over the last days, oldest first, drawn as a small line before the words. */ trend?: number[] }
 
 export interface MenuSection {
   title: string;
@@ -51,7 +51,7 @@ export interface MenuSection {
 export interface Findable { id: string; label: string; group: string; to: string; icon: IconType; words?: string[]; about?: string }
 
 /** A choice of one thing. `now` is the address of the chosen one, left out when none is. */
-export interface Scope { label: string; placeholder: string; now?: string; options: { label: string; to: string; /** One short line under the name: its website. */ about?: string }[] }
+export interface Scope { label: string; placeholder: string; now?: string; options: { label: string; to: string; /** One short line under the name: its website. */ about?: string; status?: { variant: StatusDotVariant; label: string } }[] }
 
 /** What a portal only knows while it runs: a person's own projects, for example. */
 export interface Live {
@@ -66,6 +66,8 @@ export interface Live {
   isLoading?: boolean;
   /** One thing that needs the person now, under the menu, with the way to fix it. */
   alert?: { title: string; detail?: string; action: string; to: string };
+  /** Rows in the account menu for everybody, signed in or not: the language, for example. */
+  settings?: { label: string; icon: IconType; onClick: () => void }[];
   /** Rows in the account menu, after "Sign out". Shown to signed-in people. */
   account?: { label: string; icon: IconType; variant?: 'destructive'; onClick: () => void }[];
 }

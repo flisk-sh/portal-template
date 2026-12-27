@@ -22,3 +22,9 @@ test('the menu knows that a list is still being read, and shows each thing with 
   const read = things.live([{ id: 'a', name: 'A', about: 'a.example.com' }], '/', words);
   expect([read.isLoading, read.scope?.options[0]?.about]).toEqual([false, 'a.example.com']);
 });
+
+test('a thing keeps its status dot in the list to choose from', () => {
+  const things = defineThings({ base: '/p', screens: [{ part: '', label: 'Overview', icon: FolderIcon }] });
+  const status = { variant: 'success' as const, label: 'Live' };
+  expect(things.live([{ id: 'a', name: 'A', status }], '/p/a', { label: 'Your project', placeholder: 'Choose' }).scope?.options[0]?.status).toEqual(status);
+});

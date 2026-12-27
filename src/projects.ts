@@ -8,7 +8,7 @@ import { useRoute } from '../kit/router.ts';
 import { Empty } from '../kit/states.tsx';
 import { defineThings } from '../kit/things.ts';
 import { thingPages } from '../kit/ThingScreen.tsx';
-import { projects, type Project } from './sample.ts';
+import { projects, STATUS, type Project } from './sample.ts';
 
 export const project = defineThings({ base: '/p', screens: [
   { part: '', label: 'Overview', icon: RectangleStackIcon, selectedIcon: StackSolid, picture: 'platform' },
@@ -29,9 +29,9 @@ export const { screen, Choose, trailOf } = thingPages<Project>({
 export function useLive(): Live {
   const { path } = useRoute();
   return useMemo(() => {
-    const live = project.live(projects.map((p) => ({ ...p, about: p.site })), path, { label: 'Your project', placeholder: 'Choose a project' });
+    const live = project.live(projects.map((p) => ({ id: p.id, name: p.name, about: p.site, status: STATUS[p.status] })), path, { label: 'Your project', placeholder: 'Choose a project' });
     // A real portal says here what its services answered (flisk-sh/platform does); these words are sample data.
-    const said: Record<string, Signal> = { Activity: { text: '12 today', tone: 'quiet' }, Connect: { text: 'Live', tone: 'good' } };
+    const said: Record<string, Signal> = { Activity: { text: '12 today', tone: 'quiet', trend: [3, 5, 4, 9, 7, 11, 12] }, Connect: { text: 'Live', tone: 'good' } };
     return ({
     ...live,
     first: live.scope?.now === undefined ? live.first : live.first?.map((s) => ({ ...s, items: s.items.map((i) => ({ ...i, signal: said[i.label] })) })),
