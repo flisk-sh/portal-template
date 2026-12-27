@@ -66,7 +66,7 @@ Do not start from an empty file: **Page kinds** in the menu says which of the 58
 | `worker/index.ts` | The API for signed-in people. Yours |
 | `kit/` | The same in every portal. Change it here, never in a portal |
 
-A change in `kit/` reaches every portal by itself: GEL opens a pull request there, and it merges when the portal's checks pass ([why](docs/adr/0008-gel-brings-the-kit-to-every-portal.md)). `bun run kit update` in a portal takes it at once.
+A change in `kit/` reaches every portal by itself: GEL opens a pull request there, and it merges when the portal's checks pass, in Ship once a person merges it ([why](docs/adr/0008-gel-brings-the-kit-to-every-portal.md)). `bun run kit update` in a portal takes it at once.
 
 ## The rules
 

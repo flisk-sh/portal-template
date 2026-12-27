@@ -9,7 +9,7 @@ In 0001 a portal takes a new kit when somebody runs `bun run kit update`, and a 
 ## Decision
 
 1. **flisk-sh/gel delivers `kit/`.** The `portal-kit` producer of its job "Batch org changes" compares every portal with this repository every 6 hours. Where a file differs, it opens a pull request with the current kit.
-2. **It merges by itself when all checks of the portal pass**, and the portal's deploy puts it online. The owner chose this on 2026-12-27.
+2. **It merges by itself when all checks of the portal pass**, and the portal's deploy puts it online. The owner chose this on 2026-12-27. Ship is the exception: its rules let only a person merge.
 3. **A portal is found, not listed:** a repository with `kit/KIT` next to a `scripts/kit.ts` that names this template.
 4. **A portal whose checks fail keeps its old kit.** Fix the portal in a pull request of its own, or the kit here. Nobody edits the copy.
 5. The files marked `// gel:shared` stay with GEL, as in 0001.
@@ -29,7 +29,7 @@ Good: a better menu is made once, and the portals have it without anybody asking
 
 Bad: a change in `kit/` goes live on every portal with nobody looking at each one. So look at the change here first, and at one real portal when it changes what a person sees. `bun run kit update` in a copy of the portal shows it.
 
-- Ship's rules let only a person merge, so its pull request waits.
+- Ship's pull request waits until a person merges it.
 - One run changes at most 25 repositories, so an update can take longer than 6 hours when GEL has much to do. To bring it now: `gh workflow run "Batch org changes" -R flisk-sh/gel -f producers=portal-kit`.
 - A new sentence in the kit needs its Ukrainian in Platform before Platform can take it.
 - A kit that needs a newer package than a portal has fails there. Update the package in the portal first.
