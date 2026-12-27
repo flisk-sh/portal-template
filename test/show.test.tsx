@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 mock.module('../kit/theme.ts', () => ({ theme: {} }));
 const { colorOf, Cover, Covers, lettersOf, Sheet, Top } = await import('../kit/Show.tsx');
 const { HereContext, pictureAt } = await import('../kit/here.ts');
+const { LastGuard } = await import('../kit/Guard.tsx');
 
 test('a name always has the same colour', () => {
   expect(colorOf('octo/shop')).toBe(colorOf('octo/shop'));
@@ -48,4 +49,13 @@ test('a page has the picture of its row in the menu, or of the row above it', ()
 test('the top above a window says so, or it would take the whole height and leave the window none', () => {
   expect(renderToStaticMarkup(<Sheet isTop>top</Sheet>)).toContain('data-top="yes"');
   expect(renderToStaticMarkup(<Sheet>page</Sheet>)).not.toContain('data-top');
+});
+
+test('an error in the menu leaves words and a way on, never a blank page', () => {
+  const guard = new LastGuard({ children: 'the portal' });
+  expect(guard.render()).toBe('the portal');
+  guard.state = LastGuard.getDerivedStateFromError(new TypeError('x is not a function'));
+  const html = renderToStaticMarkup(guard.render());
+  expect(html).toContain('TypeError: x is not a function');
+  expect(html).toContain('Try again');
 });
