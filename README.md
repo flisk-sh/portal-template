@@ -66,7 +66,7 @@ Do not start from an empty file: **Page kinds** in the menu says which of the 58
 | `worker/index.ts` | The API for signed-in people. Yours |
 | `kit/` | The same in every portal. Change it here, never in a portal |
 
-In a portal, `bun run kit update` takes the newest kit.
+A change in `kit/` reaches every portal by itself: GEL opens a pull request there, and it merges when the portal's checks pass, in Ship once a person merges it ([why](docs/adr/0008-gel-brings-the-kit-to-every-portal.md)). `bun run kit update` in a portal takes it at once.
 
 ## The rules
 
@@ -75,7 +75,7 @@ In a portal, `bun run kit update` takes the newest kit.
 - No HTML, no `className`, no `style`, no stylesheet, no other UI library. Comments cannot switch this off.
 - Need something? `bunx astryx search "date range"`.
 
-The reasons are in [docs/adr](docs/adr): [one kit](docs/adr/0001-one-template-one-kit.md), [only Astryx](docs/adr/0002-only-astryx.md), [one frame](docs/adr/0003-one-shell.md), [sign-in](docs/adr/0004-sign-in-comes-with-the-kit.md), [the menu about one thing](docs/adr/0005-the-menu-is-about-one-chosen-thing.md).
+The reasons are in [docs/adr](docs/adr): [one kit](docs/adr/0001-one-template-one-kit.md), [only Astryx](docs/adr/0002-only-astryx.md), [one frame](docs/adr/0003-one-shell.md), [sign-in](docs/adr/0004-sign-in-comes-with-the-kit.md), [the menu about one thing](docs/adr/0005-the-menu-is-about-one-chosen-thing.md), [updates for every portal](docs/adr/0008-gel-brings-the-kit-to-every-portal.md).
 
 Looking for API keys and a metered proxy in front of a model? That is [flisk-template-portal](https://github.com/flisk-sh/flisk-template-portal).
 
