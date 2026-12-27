@@ -13,7 +13,7 @@ export interface Things {
   read: (path: string) => { id: string; part: string } | null;
   menu: (id: string) => MenuItem[];
   /** The choice on top of the menu and the screens under it, for `useLive` of a portal. The screens are there for everyone, also signed out or with nothing chosen. */
-  live: (all: readonly { id: string; name: string; about?: string }[] | null, path: string, words: { label: string; placeholder: string }) => Pick<Live, 'scope' | 'first'>;
+  live: (all: readonly { id: string; name: string; about?: string }[] | null, path: string, words: { label: string; placeholder: string }) => Pick<Live, 'scope' | 'first' | 'isLoading'>;
 }
 
 /** `base` is the first part of the address: "/p". */
