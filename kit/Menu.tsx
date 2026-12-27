@@ -44,7 +44,7 @@ function mark({ count, status, signal }: MenuItem) {
   if (signal) {
     const dot = signal.tone === 'good' || signal.tone === 'warn' ? DOT[signal.tone] : undefined;
     const trend = signal.trend && signal.trend.length > 1 ? signal.trend : undefined;
-    return <HStack gap={2} vAlign="center">{trend && <Suspense><Spark label={`${signal.text}, over the last days`} values={trend} height={18} width={44} /></Suspense>}{dot && <StatusDot variant={dot} label={signal.text} aria-hidden="true" />}<Text type="supporting" color="secondary" hasTabularNumbers maxLines={1}>{signal.text}</Text></HStack>;
+    return <HStack gap={2} vAlign="center">{trend && <Suspense><Spark label={`${signal.text}, over the last days`} values={trend} height={18} width={32} /></Suspense>}{dot && <StatusDot variant={dot} label={signal.text} aria-hidden="true" />}<Text type="supporting" color="secondary" hasTabularNumbers maxLines={1}>{signal.text}</Text></HStack>;
   }
   return status ? <StatusDot variant={status.variant} label={status.label} /> : undefined;
 }
