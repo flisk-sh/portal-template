@@ -18,7 +18,7 @@ import { StatusDot } from '@astryxdesign/core/StatusDot';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { TopNav, TopNavHeading, TopNavItem, TopNavMenu } from '@astryxdesign/core/TopNav';
-import { ArrowRightStartOnRectangleIcon, ArrowsRightLeftIcon, ComputerDesktopIcon, MagnifyingGlassIcon, MoonIcon, PlusIcon, SunIcon, UserCircleIcon } from '@heroicons/react/24/outline';
+import { ArrowRightStartOnRectangleIcon, ArrowsRightLeftIcon, ComputerDesktopIcon, ExclamationTriangleIcon, MagnifyingGlassIcon, MoonIcon, PlusIcon, SunIcon, UserCircleIcon } from '@heroicons/react/24/outline';
 import { pictureUrl, type Live, type MenuItem, type PortalConfig, type Scope } from './config.ts';
 import { useFamily } from './family.ts';
 import { useLook, type Mode } from './look.tsx';
@@ -121,7 +121,7 @@ function Top({ config, live, onSearch }: { config: PortalConfig; live: Live; onS
   const create = useCreate(config);
   const search = <Icon icon={MagnifyingGlassIcon} size="sm" />;
   const plus = <Icon icon={PlusIcon} size="sm" />;
-  const isFirst = create && !live.scope;
+  const isFirst = create && !live.scope && !live.isLoading;
   if (isCollapsed) {
     return (
       <VStack gap={2} hAlign="center">
@@ -144,24 +144,27 @@ const useCreate = (config: PortalConfig) => {
   return config.create?.needsSignIn && !who ? undefined : config.create;
 };
 
-/** What needs the person now. A closed sidebar has no room for words; the row's own mark says it there. */
+/** What needs the person now. A closed sidebar has no room for words and draws no row marks, so there it is one button. */
 function Alert({ alert: { title, detail, action, to } }: { alert: NonNullable<Live['alert']> }) {
   const { isCollapsed } = useSideNavCollapse();
   const { closeMobileNav } = useAppShellMobile();
-  if (isCollapsed) return null;
+  const open = () => { closeMobileNav(); go(to); };
+  if (isCollapsed) return <HStack hAlign="center"><IconButton label={title} tooltip={title} variant="destructive" icon={<Icon icon={ExclamationTriangleIcon} size="sm" />} onClick={open} /></HStack>;
   return (
     <Card padding={3} variant="red">
       <VStack gap={2} hAlign="start">
         <VStack gap={1}><Text weight="semibold">{title}</Text>{detail && <Text type="supporting" color="secondary">{detail}</Text>}</VStack>
-        <Button label={action} size="sm" onClick={() => { closeMobileNav(); go(to); }} />
+        <Button label={action} size="sm" onClick={open} />
       </VStack>
     </Card>
   );
 }
 
-/** More of Flisk, as its pictures. */
+/** More of Flisk, as its pictures. A closed sidebar would stack them over the portal's own menu, so it leaves them out. */
 function More({ name }: { name: string }) {
   const { more } = useFamily();
+  const { isCollapsed } = useSideNavCollapse();
+  if (isCollapsed) return null;
   return (
     <HStack gap={1} wrap="wrap" role="group" aria-label="More from Flisk">
       {more.filter((f) => f.name !== name).map((f) => <IconButton key={f.name} label={f.name} tooltip={f.name} variant="ghost" size="sm" href={f.href} icon={<Picture name={f.picture} label={f.name} />} />)}
@@ -180,7 +183,8 @@ export function Sidebar({ config, live, path, onSearch, hasHeading = true }: { c
   const { isMobile, closeMobileNav } = useAppShellMobile();
   const search = () => { closeMobileNav(); onSearch(); };
   const create = useCreate(config);
-  const { more } = useFamily();
+  const { more: all } = useFamily();
+  const more = all.filter((f) => f.name !== config.name);
   return (
     <SideNav collapsible resizable={{ defaultWidth: 272, minWidth: 220, maxWidth: 400, autoSaveId: `${config.slug}_sidebar` }}
       header={hasHeading ? <SideNavHeading heading={config.name} headingHref="/" icon={<Mark config={config} />} menu={<Switcher name={config.name} />} /> : undefined}
@@ -191,7 +195,7 @@ export function Sidebar({ config, live, path, onSearch, hasHeading = true }: { c
         i > 0 && section.isTitleHidden && <Divider key={`${section.title}-line`} />,
         <SideNavSection key={section.title} title={section.title} isHeaderHidden={section.isTitleHidden}><MenuItems items={section.items} path={path} /></SideNavSection>,
       ])}
-      {create && live.scope && <SideNavSection key="create" title={create.label} isHeaderHidden><SideNavItem size="lg" label={create.label} icon={PlusIcon} href={create.to} /></SideNavSection>}
+      {create && (live.scope || live.isLoading) && <SideNavSection key="create" title={create.label} isHeaderHidden><SideNavItem size="lg" label={create.label} icon={PlusIcon} href={create.to} /></SideNavSection>}
       {live.alert && <Alert alert={live.alert} />}
       {isMobile && <SideNavSection title="More from Flisk">{more.map((f) => <SideNavItem key={f.name} size="lg" label={f.name} icon={<Picture name={f.picture} label={f.name} />} href={f.href} />)}</SideNavSection>}
     </SideNav>

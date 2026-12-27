@@ -62,6 +62,8 @@ export interface Live {
   /** Sections after the fixed menu. */
   menu?: MenuSection[];
   find?: Findable[];
+  /** The list of things is still being read, so it is not known yet whether there is something to choose. */
+  isLoading?: boolean;
   /** One thing that needs the person now, under the menu, with the way to fix it. */
   alert?: { title: string; detail?: string; action: string; to: string };
   /** Rows in the account menu, after "Sign out". Shown to signed-in people. */

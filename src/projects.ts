@@ -34,7 +34,7 @@ export function useLive(): Live {
     const said: Record<string, Signal> = { Activity: { text: '12 today', tone: 'quiet' }, Connect: { text: 'Live', tone: 'good' } };
     return ({
     ...live,
-    first: live.first?.map((s) => ({ ...s, items: s.items.map((i) => ({ ...i, signal: said[i.label] })) })),
+    first: live.scope?.now === undefined ? live.first : live.first?.map((s) => ({ ...s, items: s.items.map((i) => ({ ...i, signal: said[i.label] })) })),
     find: projects.map((p) => ({ id: p.id, label: p.name, group: 'Projects', to: project.path(p.id), icon: FolderIcon, words: [p.site] })),
   }); }, [path]);
 }

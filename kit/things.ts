@@ -39,6 +39,7 @@ export function defineThings({ base, screens }: { base: string; screens: readonl
       const id = one?.id ?? (all ? undefined : open?.id);
       const part = id === undefined ? screens.find((s) => s.part && `/${s.part}` === address.replace(/\/$/, ''))?.part : open?.part;
       return {
+        isLoading: all === null,
         scope: all?.length ? { label, placeholder, now: one && path(one.id, part), options: all.map((t) => ({ label: t.name, to: path(t.id, part), about: t.about })) } : undefined,
         first: [{ title: label, isTitleHidden: id !== undefined, items: id === undefined ? unchosen : menu(id) }],
       };
