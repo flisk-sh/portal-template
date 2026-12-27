@@ -1,7 +1,9 @@
 // Who is signed in. The Worker answers /api/me; nothing about the person is kept in the browser.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-export interface Person { id: number; login: string }
+import { readWho, type Person } from './who.ts';
+
+export type { Person };
 /** undefined: not known yet. null: signed out. */
 type Who = Person | null | undefined;
 
@@ -24,10 +26,12 @@ let openedAs: number | null = null;
 export async function call<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   let res: Response;
   const headers: Record<string, string> = {};
-  if (init.body !== undefined) headers['content-type'] = 'application/json';
+  // A form with a file goes as it is; the browser says what it is.
+  const isForm = typeof FormData !== 'undefined' && init.body instanceof FormData;
+  if (init.body !== undefined && !isForm) headers['content-type'] = 'application/json';
   if (openedAs) headers['x-flisk-account'] = String(openedAs);
   try {
-    res = await fetch(path, { method: init.method ?? 'GET', headers, body: init.body === undefined ? undefined : JSON.stringify(init.body) });
+    res = await fetch(path, { method: init.method ?? 'GET', headers, body: init.body === undefined ? undefined : isForm ? init.body as FormData : JSON.stringify(init.body) });
   } catch {
     throw new CallError('No connection. Check your network and try again.');
   }
@@ -37,8 +41,16 @@ export async function call<T>(path: string, init: { method?: string; body?: unkn
   return body;
 }
 
-export function SessionProvider({ hasSignIn = true, children }: { hasSignIn?: boolean; children: ReactNode }) {
-  const [who, setWho] = useState<Who>(hasSignIn ? undefined : null);
+/** `whoCookieOf`: the portal's slug, when who is signed in is read from its cookie and not asked (kit/server/who.js). */
+export function SessionProvider({ hasSignIn = true, whoCookieOf, children }: { hasSignIn?: boolean; whoCookieOf?: string; children: ReactNode }) {
+  // Set while the page is first drawn: a screen asks for its data before an effect of this component would run.
+  const [who, setWho] = useState<Who>(() => {
+    if (!hasSignIn) return null;
+    if (!whoCookieOf) return undefined;
+    const me = readWho(globalThis.document?.cookie ?? '', whoCookieOf);
+    openedAs = me?.id ?? null;
+    return me;
+  });
   const [switched, setSwitched] = useState('');
   useEffect(() => {
     const told = (e: Event) => setSwitched((e as CustomEvent<string>).detail);
@@ -46,12 +58,12 @@ export function SessionProvider({ hasSignIn = true, children }: { hasSignIn?: bo
     return () => removeEventListener(SWITCHED, told);
   }, []);
   useEffect(() => {
-    if (!hasSignIn) return;
+    if (!hasSignIn || whoCookieOf) return;
     call<{ id: number | null; login: string | null }>('/api/me').then(
       (me) => { openedAs = me.id; setWho(me.id && me.login ? { id: me.id, login: me.login } : null); },
       () => setWho(null),
     );
-  }, [hasSignIn]);
+  }, [hasSignIn, whoCookieOf]);
   const signOut = useCallback(async () => { await call('/auth/logout', { method: 'POST' }); location.assign('/'); }, []);
   const value = useMemo(() => ({ who, signOut, switched, hasSignIn }), [who, signOut, switched, hasSignIn]);
   return <Session value={value}>{children}</Session>;
