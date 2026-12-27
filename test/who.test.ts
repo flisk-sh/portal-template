@@ -16,6 +16,9 @@ test('what the Worker writes, the page reads', () => {
   expect(cookie).not.toContain('HttpOnly');
   expect(readWho(`a=1; ${cookie.split(';')[0]}; flisk_try=x`, 'try')).toEqual({ id: 7, login: 'ana-b', marks: ['reviewer'] });
   expect(readWho(forgetWho(env, 'try').split(';')[0] ?? '', 'try')).toBeNull();
+  // Over https a plain cookie, which another address of flisk.si can write, says nothing.
+  expect(readWho('flisk_try_who=9.eve', 'try')).toBeNull();
+  expect(readWho('flisk_try_who=9.eve', 'try', false)).toEqual({ id: 9, login: 'eve' });
   for (const bad of ['', 'flisk_other_who=7.ana', 'flisk_try_who=ana.7', 'flisk_try_who=7']) expect(readWho(bad, 'try')).toBeNull();
 });
 
