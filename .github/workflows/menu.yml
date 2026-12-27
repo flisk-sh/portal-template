@@ -1,0 +1,54 @@
+# A change to kit/ goes live on every portal by itself (docs/adr/0008). So before it is merged, each portal is built with the new kit and its
+# menu is opened in Chrome, signed out and in, wide, folded and on a phone (flisk-sh/gel ADR 0097). It is red when a menu has a fault it does
+# not have with the kit of today. The pictures are in the run. The answers are made up, nothing leaves the job, and the token of the job can only read and is not left on disk.
+name: Menu
+on:
+  pull_request:
+    paths: ['kit/**', '.github/workflows/menu.yml']
+permissions:
+  contents: read
+concurrency:
+  group: menu-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        repo: [platform, business, ship, trends, partners, search, grow]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: template
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: flisk-sh/gel
+          path: gel
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: flisk-sh/${{ matrix.repo }}
+          path: work/${{ matrix.repo }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: flisk-sh/flisk.si
+          path: assets
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - name: Open the menu with the new kit
+        env:
+          REPO: ${{ matrix.repo }}
+        run: node gel/scripts/menu-watch.mjs look --work work --only "$REPO" --kit template/kit --out out --assets assets --new-only --fail
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: menu-${{ matrix.repo }}
+          path: out/*.jpg
+          if-no-files-found: ignore
+          retention-days: 7
