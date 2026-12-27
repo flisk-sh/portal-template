@@ -1,6 +1,6 @@
 # 0001. One template, and one kit that every portal shares
 
-Status: Accepted (2026-12-22)
+Status: Accepted (2026-12-22). Point 5 is replaced by [0008](0008-gel-brings-the-kit-to-every-portal.md): GEL brings the kit to every portal.
 
 ## In short
 
