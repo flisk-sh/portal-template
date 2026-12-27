@@ -13,7 +13,7 @@ export interface Things {
   read: (path: string) => { id: string; part: string } | null;
   menu: (id: string) => MenuItem[];
   /** The choice on top of the menu and the screens under it, for `useLive` of a portal. The screens are there for everyone, also signed out or with nothing chosen. */
-  live: (all: readonly { id: string; name: string }[] | null, path: string, words: { label: string; placeholder: string }) => Pick<Live, 'scope' | 'first'>;
+  live: (all: readonly { id: string; name: string; about?: string }[] | null, path: string, words: { label: string; placeholder: string }) => Pick<Live, 'scope' | 'first' | 'isLoading'>;
 }
 
 /** `base` is the first part of the address: "/p". */
@@ -39,7 +39,8 @@ export function defineThings({ base, screens }: { base: string; screens: readonl
       const id = one?.id ?? (all ? undefined : open?.id);
       const part = id === undefined ? screens.find((s) => s.part && `/${s.part}` === address.replace(/\/$/, ''))?.part : open?.part;
       return {
-        scope: all?.length ? { label, placeholder, now: one && path(one.id, part), options: all.map((t) => ({ label: t.name, to: path(t.id, part) })) } : undefined,
+        isLoading: all === null,
+        scope: all?.length ? { label, placeholder, now: one && path(one.id, part), options: all.map((t) => ({ label: t.name, to: path(t.id, part), about: t.about })) } : undefined,
         first: [{ title: label, isTitleHidden: id !== undefined, items: id === undefined ? unchosen : menu(id) }],
       };
     },

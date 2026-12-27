@@ -3,7 +3,7 @@
 import { createElement, useMemo } from 'react';
 import { BoltIcon, CodeBracketSquareIcon, FolderIcon, RectangleStackIcon } from '@heroicons/react/24/outline';
 import { BoltIcon as BoltSolid, CodeBracketSquareIcon as CodeSolid, RectangleStackIcon as StackSolid } from '@heroicons/react/24/solid';
-import type { Live } from '../kit/config.ts';
+import type { Live, Signal } from '../kit/config.ts';
 import { useRoute } from '../kit/router.ts';
 import { Empty } from '../kit/states.tsx';
 import { defineThings } from '../kit/things.ts';
@@ -28,8 +28,13 @@ export const { screen, Choose, trailOf } = thingPages<Project>({
 
 export function useLive(): Live {
   const { path } = useRoute();
-  return useMemo(() => ({
-    ...project.live(projects, path, { label: 'Your project', placeholder: 'Choose a project' }),
+  return useMemo(() => {
+    const live = project.live(projects.map((p) => ({ ...p, about: p.site })), path, { label: 'Your project', placeholder: 'Choose a project' });
+    // A real portal says here what its services answered (flisk-sh/platform does); these words are sample data.
+    const said: Record<string, Signal> = { Activity: { text: '12 today', tone: 'quiet' }, Connect: { text: 'Live', tone: 'good' } };
+    return ({
+    ...live,
+    first: live.scope?.now === undefined ? live.first : live.first?.map((s) => ({ ...s, items: s.items.map((i) => ({ ...i, signal: said[i.label] })) })),
     find: projects.map((p) => ({ id: p.id, label: p.name, group: 'Projects', to: project.path(p.id), icon: FolderIcon, words: [p.site] })),
-  }), [path]);
+  }); }, [path]);
 }
