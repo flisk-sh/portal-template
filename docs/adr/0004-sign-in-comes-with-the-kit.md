@@ -21,3 +21,5 @@ Good: a security fix is made once, and the tests for it come with the kit.
 Bad: a portal that lets people in without GitHub needs a decision in flisk-sh/connectors first.
 
 **A portal without sign-in (added 2026-12-26).** `hasNoSignIn: true` in `portal.config.tsx` leaves it out of the menu, and no page asks `/api/me`. On Flisk Trends, which is open to everybody, that question was a Worker request for each page view: one search robot made about 1,550 of them in a day, out of the 100,000 that all Flisk sites share.
+
+**Who is signed in, without asking (added 2026-12-27).** `whoFromCookie: true` reads who is signed in from `flisk_<slug>_who`, a cookie that the Worker writes next to the session (`hasWhoCookie` in `createWorker`, or `kit/server/who.js`). The page may read it and it gives no right to anything: every answer of the API still needs the session cookie. Flisk Ads had pages of its own for everybody before it moved here, and `/api/me` would have made a signed-in page cost two Worker requests instead of one, and a visitor's page one instead of none.

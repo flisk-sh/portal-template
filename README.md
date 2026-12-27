@@ -43,6 +43,8 @@ export default function Domains() {
 
 Two lines in `portal.config.tsx`, one in `screens` and one in `menu`. Search finds it by itself. A menu item without a screen stops the build's tests.
 
+A form that was typed in asks before it is left: `useLeaveGuard(isUnsaved)` of `kit/router.ts`. A picture that needs styles of its own is a static page in `public/`, shown with `OwnPage` of `kit/Window.tsx`.
+
 ## Add a screen to a chosen thing
 
 The choice on top of the menu says which project the menu is about. Its screens are one list in `src/projects.ts`:
