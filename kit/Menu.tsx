@@ -1,5 +1,5 @@
 // The menu, drawn as a sidebar or as a bar on top. Both come from the same list in portal.config.tsx.
-import type { MouseEvent } from 'react';
+import { lazy, Suspense, type MouseEvent } from 'react';
 import { useAppShellMobile } from '@astryxdesign/core/AppShell';
 import { Avatar } from '@astryxdesign/core/Avatar';
 import { Badge } from '@astryxdesign/core/Badge';
@@ -34,13 +34,17 @@ const holds = (item: MenuItem, path: string): boolean => isOpen(item.to, path) |
 
 const DOT = { good: 'success', warn: 'warning' } as const;
 
+// The charts are a large library, so they are loaded only when a row has a line to draw.
+const Spark = lazy(() => import('./Chart.tsx').then((m) => ({ default: m.Spark })));
+
 /** At the end of a row. Only what needs the person is loud: a count, or a 'bad' signal. */
 function mark({ count, status, signal }: MenuItem) {
   if (count) return <Badge label={count} />;
   if (signal?.tone === 'bad') return <Badge variant="error" label={signal.text} />;
   if (signal) {
     const dot = signal.tone === 'good' || signal.tone === 'warn' ? DOT[signal.tone] : undefined;
-    return <HStack gap={2} vAlign="center">{dot && <StatusDot variant={dot} label={signal.text} aria-hidden="true" />}<Text type="supporting" color="secondary" hasTabularNumbers maxLines={1}>{signal.text}</Text></HStack>;
+    const trend = signal.trend && signal.trend.length > 1 ? signal.trend : undefined;
+    return <HStack gap={2} vAlign="center">{trend && <Suspense><Spark label={`${signal.text}, over the last days`} values={trend} height={18} width={32} /></Suspense>}{dot && <StatusDot variant={dot} label={signal.text} aria-hidden="true" />}<Text type="supporting" color="secondary" hasTabularNumbers maxLines={1}>{signal.text}</Text></HStack>;
   }
   return status ? <StatusDot variant={status.variant} label={status.label} /> : undefined;
 }
@@ -84,6 +88,7 @@ export function Account({ live, links = [], isInBar = false }: { live: Live; lin
             ...(live.account ?? []),
           ]
           : [{ label: 'Sign in with GitHub', icon: UserCircleIcon, onClick: () => location.assign(signInUrl()) }] }]),
+        ...(live.settings?.length ? [{ type: 'section' as const, title: 'Settings', items: live.settings }] : []),
         ...(links.length ? [{ type: 'section' as const, title: 'About', items: links.map((l) => ({ label: l.label, icon: l.icon, onClick: () => { window.open(l.href, '_blank', 'noopener'); } })) }] : []),
       ]} />
   );
@@ -105,12 +110,15 @@ const Mark = ({ config }: { config: PortalConfig }) => (config.picture
 /** The chosen thing the menu is about. A closed sidebar has no room for its name, so there it is chosen after opening the sidebar. */
 function Choice({ scope: { label, placeholder, now, options } }: { scope: Scope }) {
   const { closeMobileNav } = useAppShellMobile();
-  const face = (name: string, about?: string) => <SelectorOption label={name} description={about} icon={<Avatar name={name} shape="rounded" size={24} tooltip={false} aria-hidden="true" />} />;
+  const face = (name: string, to: string) => {
+    const { about, status } = options.find((x) => x.to === to) ?? {};
+    return <SelectorOption label={name} description={about} icon={<Avatar name={name} shape="rounded" size={24} tooltip={false} aria-hidden="true" />} endContent={status && <StatusDot variant={status.variant} label={status.label} />} />;
+  };
   return (
     <Selector label={label} isLabelHidden placeholder={placeholder} width="100%" size="lg" value={now} hasSearch={options.length > 8}
       options={options.map((o) => ({ value: o.to, label: o.label }))}
-      renderOption={(o) => face(String(o.label), options.find((x) => x.to === o.value)?.about)}
-      renderValue={(o) => face(String(o.label), options.find((x) => x.to === o.value)?.about)}
+      renderOption={(o) => face(String(o.label), o.value)}
+      renderValue={(o) => face(String(o.label), o.value)}
       onChange={(to) => { if (to && to !== now) { closeMobileNav(); go(to); } }} />
   );
 }
