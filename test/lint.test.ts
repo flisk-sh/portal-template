@@ -65,6 +65,13 @@ test('class names on plain boxes are allowed in kit/Show.tsx only', async () => 
 
 test('Astryx itself is fine', async () => expect(await rules(wrap('<Card padding={4}>hi</Card>'))).toEqual([]));
 
+test('a theme of the portal\'s own is loaded in portal.config.tsx, and nowhere else', async () => {
+  const code = "import '@astryxdesign/theme-butter/theme.css';\n";
+  expect(await rules(code, 'portal.config.tsx')).toEqual([]);
+  expect(await rules(code, 'src/pages/Show.tsx')).toContain('astryx-only/no-own-style');
+  expect(await rules("import '@astryxdesign/theme-butter/fonts.css';\n", 'portal.config.tsx')).toContain('astryx-only/no-own-style');
+});
+
 test('a frame is allowed in kit/Window.tsx only, and nothing else is allowed there', async () => {
   expect(await rules(wrap('<iframe />'))).toContain('astryx-only/no-html');
   expect(await rules(wrap('<iframe />'), 'kit/Window.tsx')).toEqual([]);
