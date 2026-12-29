@@ -8,7 +8,7 @@ The owner picked Butter for Partners (ADR 11) and asked for a theme of Flisk's o
 
 ## Decision
 
-The theme's source is in flisk-sh/flisk-themes (`astryx/flisk.ts`). Its built files are copied into `kit/` here, so it reaches portals with the kit and needs no new package. A portal takes it with `theme: fliskTheme` from `kit/theme.ts`. Neutral stays the default until the owner says otherwise.
+The theme's source is in flisk-sh/flisk-themes (`astryx/flisk.ts`). Its built files are copied into `kit/` here, so it reaches portals with the kit and needs no new package. It is the default of every portal (the owner's yes, 2026-12-29). A portal may still set another with `theme` in `portal.config.tsx` (ADR 11).
 
 ## Consequences
 

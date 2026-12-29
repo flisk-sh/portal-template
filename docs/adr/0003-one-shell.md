@@ -44,3 +44,5 @@ Astryx has seven themes. Only Neutral is marked as maintained, so it is the only
 Good: someone who knows one portal knows all of them.
 
 Bad: a portal that is mostly one large picture, such as an editor, does not fit. It should not be made from this template.
+
+Since 2026-12-29 the theme is Flisk's own, started from Butter ([ADR 0012](0012-the-flisk-theme.md)).
