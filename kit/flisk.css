@@ -509,17 +509,18 @@
   }
 
   .astryx-button {
-    padding-inline: var(--spacing-4);
+    padding-inline: var(--spacing-3);
     border-radius: var(--radius-full);
     --_button-radius: var(--radius-full);
   }
 
   .astryx-button[data-variant="secondary"] {
     background-color: transparent;
-    border-width: 1.5px;
+    border-width: 1px;
     border-style: solid;
     border-color: light-dark(#225bff, #8fb0ff);
     color: light-dark(#225bff, #8fb0ff);
+    padding-inline: calc(var(--spacing-3) - 1px);
   }
 
   @media (hover: hover) {

@@ -390,18 +390,19 @@ export const fliskTheme = {
     },
     "button": {
       "base": {
-        "paddingInline": "var(--spacing-4)",
+        "paddingInline": "var(--spacing-3)",
         "borderRadius": "var(--radius-full)"
       },
       "variant:secondary": {
         "backgroundColor": "transparent",
-        "borderWidth": "1.5px",
+        "borderWidth": "1px",
         "borderStyle": "solid",
         "borderColor": "light-dark(#225bff, #8fb0ff)",
         "color": "light-dark(#225bff, #8fb0ff)",
         ":hover": {
           "backgroundColor": "light-dark(#225bff14, #8fb0ff14)"
-        }
+        },
+        "paddingInline": "calc(var(--spacing-3) - 1px)"
       },
       "variant:ghost": {
         "color": "light-dark(#225bff, #8fb0ff)"
