@@ -49,11 +49,11 @@ test('the typeface is Flisk Sans: the stylesheet is linked, the policy allows it
   expect(readFileSync('PRIVACY.md', 'utf8')).toContain('Flisk Sans');
 });
 
-test('a portal that names no theme gets the Flisk theme', async () => {
-  const { theme, fliskTheme } = await import('../kit/theme.ts');
-  expect(theme).toBe(fliskTheme);
-  expect(theme.name).toBe('flisk');
-  expect(readFileSync('kit/theme.ts', 'utf8')).not.toContain('theme-neutral/theme.css');
+test('a portal that names no theme gets the Flisk theme', () => {
+  // Read as text: show.test.tsx stands a mock in for theme.ts.
+  const sheet = readFileSync('kit/theme.ts', 'utf8');
+  expect(sheet).toContain('export { fliskTheme as theme, fliskTheme }');
+  expect(sheet).not.toContain('theme-neutral/theme.css');
 });
 
 test('the privacy page is the shared one on flisk.si, and the old address goes there', () => {
