@@ -232,6 +232,11 @@ export function Sidebar({ config, live, path, onSearch, hasHeading = true }: { c
     i > 0 && section.isTitleHidden && <Divider key={`${section.title}-line`} />,
     <SideNavSection key={section.title} title={section.title} isHeaderHidden={section.isTitleHidden}><MenuItems items={section.items} path={path} /></SideNavSection>,
   ]);
+  // Usage counts the whole account, so every signed-in portal has the row and no portal writes it (flisk-sh/.github ADR-0025).
+  // A portal with its own screen called Usage keeps that one.
+  const { who } = useSession();
+  const labels = [...config.menu, ...(live.menu ?? []), ...(live.first ?? [])].flatMap((s) => s.items.map((i) => i.label));
+  const usage = who && !labels.includes('Usage') && <SideNavItem size="lg" label="Usage" href="https://platform.flisk.si/usage" icon={<Picture name="usage" label="Usage" />} />;
   // With something chosen, its screens are the menu, and the rest of the portal stands quietly at the foot.
   const rest = [...config.menu, ...(live.menu ?? [])];
   const make = create && (live.scope || live.isLoading) && <SideNavSection key="create" title={create.label} isHeaderHidden><SideNavItem size="lg" label={create.label} icon={<Slot><Icon icon={PlusIcon} size="sm" /></Slot>} href={create.to} /></SideNavSection>;
@@ -239,7 +244,7 @@ export function Sidebar({ config, live, path, onSearch, hasHeading = true }: { c
     <SideNav collapsible={{ hasButton: !hasHeading }} resizable={{ defaultWidth: 272, minWidth: 220, maxWidth: 400, autoSaveId: `${config.slug}_sidebar` }}
       header={hasHeading ? <Head config={config} isMobile={isMobile} /> : undefined}
       topContent={<Top config={config} live={live} onSearch={search} />}
-      footer={<>{!isMobile && <More config={config} />}<Account live={live} links={config.links} /></>}
+      footer={<>{usage}{!isMobile && <More config={config} />}<Account live={live} links={config.links} /></>}
       footerIcons={isMobile ? <BarSearch onSearch={onSearch} /> : undefined}>
       {live.first?.length
         ? <>{draw(live.first)}{live.alert && <Alert alert={live.alert} />}<MenuPart name="rest">{make}{draw(rest)}</MenuPart></>
