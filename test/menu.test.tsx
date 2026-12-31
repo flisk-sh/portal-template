@@ -48,3 +48,16 @@ test('the menu stands as in the mock-up the owner approved (docs/adr/0010)', () 
   expect(more.match(/assets\/icons\//g)!.length).toBeLessThanOrEqual(6);
   expect(more).toContain('flisk-tools.svg');
 });
+
+test('a signed-in person has one Usage row, which a portal with its own Usage screen does not get twice', () => {
+  const had = { document: globalThis.document, location: globalThis.location };
+  Object.assign(globalThis, { document: { cookie: '__Host-flisk_demo_who=7.ana' }, location: { protocol: 'https:', pathname: '/', search: '' } });
+  const config = (rows: MenuItem[]) => ({ name: 'Flisk Demo', slug: 'demo', icon: HomeIcon, links: [], screens: [], menu: [{ title: 'Demo', items: rows }] });
+  const draw = (rows: MenuItem[], signedIn = true) => renderToStaticMarkup(<LookProvider slug="demo"><SessionProvider hasSignIn={signedIn} whoCookieOf="demo"><Sidebar config={config(rows)} live={{}} path="/" onSearch={() => {}} /></SessionProvider></LookProvider>);
+  try {
+    const usage = 'href="https://platform.flisk.si/usage"';
+    expect(draw([{ label: 'Providers', to: '/providers' }]).split(usage).length).toBe(2);
+    expect(draw([{ label: 'Usage', to: '/usage' }])).not.toContain(usage);
+    expect(draw([], false)).not.toContain(usage);
+  } finally { Object.assign(globalThis, had); }
+});
