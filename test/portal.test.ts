@@ -115,3 +115,10 @@ test('a missing script file reloads the page once, not forever', () => {
 test('script files are asked for again, so a wrong answer during a deploy does not stay in a browser', async () => {
   expect(await Bun.file('public/_headers').text()).not.toContain('immutable');
 });
+
+test('the Flisk theme has the colours of the design page: a green accent and an ink button', () => {
+  const sheet = readFileSync('kit/flisk.css', 'utf8');
+  expect(sheet).toContain('--color-accent: light-dark(#137a52, #97b2d8)');
+  expect(sheet).toContain('light-dark(#10251f, #4e7bbc)');
+  expect(sheet).not.toContain('#225bff14');
+});
